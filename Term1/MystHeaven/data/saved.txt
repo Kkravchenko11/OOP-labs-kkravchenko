@@ -1,0 +1,18 @@
+Warrior|MystHeaven|Kirill Studio|2026|Воїн|100|100|0|0|0:Старий меч:20;3:Еліксир попелу:40|92|75
+Level|MystHeaven|Kirill Studio|2026|1|Околиці|1|0
+Level|MystHeaven|Kirill Studio|2026|2|Собор|2|0
+Level|MystHeaven|Kirill Studio|2026|3|Кривавий ліс|3|0
+Level|MystHeaven|Kirill Studio|2026|4|Цитадель полеглих|5|0
+Enemy|MystHeaven|Kirill Studio|2026|Попелястий бродяга|0|0|0|40|8||1
+Enemy|MystHeaven|Kirill Studio|2026|Проклятий солдат|0|1|0|60|12||1
+Enemy|MystHeaven|Kirill Studio|2026|Гончак пустки|0|0|0|25|7||1
+Enemy|MystHeaven|Kirill Studio|2026|Попелястий жрець|1|1|1|70|14|Ви досі молитеся небесам? Вони давно вас не чують.|1
+Enemy|MystHeaven|Kirill Studio|2026|Безликий монах|1|1|0|55|12||2
+Enemy|MystHeaven|Kirill Studio|2026|Потонулий лицар|3|0|0|110|20||2
+Enemy|MystHeaven|Kirill Studio|2026|Діва, що плаче|0|1|3|50|16||2
+Enemy|MystHeaven|Kirill Studio|2026|Вівтарний фанатик|1|2|1|90|15|Схили коліна. Тут навіть смерть поклоняється.|2
+Enemy|MystHeaven|Kirill Studio|2026|Кривавий мисливець|0|1|0|80|18||3
+Enemy|MystHeaven|Kirill Studio|2026|Коренеїд|0|0|0|140|24||3
+Enemy|MystHeaven|Kirill Studio|2026|Багряний павук|0|1|0|60|14||3
+Enemy|MystHeaven|Kirill Studio|2026|Лісовий відступник|1|2|1|110|20|Ліс пам'ятає кожну краплю пролитої крові.|3
+Enemy|MystHeaven|Kirill Studio|2026|Спустошений Король|2|2|3|300|25|Ти все-таки прийшов...|4
