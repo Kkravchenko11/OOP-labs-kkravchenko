@@ -17,4 +17,4 @@ public:
     Number<T> operator+(const Number<T>& other) const;
 };
 
-#endif
+#endif 
