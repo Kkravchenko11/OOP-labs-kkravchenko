@@ -1,1 +1,0 @@
-11.8: replace Main.qml only. Five ending chapters, 40 seconds, existing Skip scene and Esc. Existing artwork reused. Qt runtime not tested.

@@ -1,3 +1,0 @@
-MystHeaven QT.9.1 + QT.9.2 + vertical camera hotfix
-Extract directly into Term1/MystHeaven. Replace Main.qml and GameBridge.cpp, merge assets. Do not replace main.cpp, CMakeLists.txt, core or data. Back up the two modified source files before installing.
-Cinematics use the existing art and are scripted in QML. Game controls are disabled until the scene finishes. Existing chapter-entry triggers are unchanged.

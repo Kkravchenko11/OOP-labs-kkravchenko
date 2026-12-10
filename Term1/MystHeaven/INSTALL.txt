@@ -1,1 +1,0 @@
-QT.7.4.1 — extract into Term1/MystHeaven. Replace Main.qml and merge assets. Keep main.cpp, GameBridge.cpp, CMakeLists.txt, core and data unchanged. Enemy frames are reused from Stage11, not newly drawn. Spin visual width 220 (existing hit interval +/-110). Charge colors in idle/run/jump. Qt runtime not tested.

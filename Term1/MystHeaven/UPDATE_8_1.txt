@@ -1,1 +1,0 @@
-Extract into Term1/MystHeaven. Replace Main.qml and merge assets. Keep main.cpp, GameBridge.cpp, core, data and CMakeLists.txt unchanged. Visual-only terrain update based on 7.9 Hotfix. Qt runtime not tested. Citadel currently has zero platforms in WorldMap, so its platform texture is reserved for future use.

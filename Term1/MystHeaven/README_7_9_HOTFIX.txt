@@ -1,1 +1,0 @@
-Extract directly into Term1/MystHeaven, replace Main.qml and merge assets. No C++ or CMake changes. Assassin uses one attack sequence for all combos temporarily; spin effect is preserved. Enemy frame alpha baseline normalized to y=156 in 192x192 textures. Rebuild and run. Qt runtime not tested here.
