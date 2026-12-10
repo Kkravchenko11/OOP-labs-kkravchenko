@@ -1,0 +1,1 @@
+Extract into Term1/MystHeaven. Replace Main.qml; merge assets/ui. Do not replace main.cpp, GameBridge.cpp, core, data, or CMakeLists.txt. Visual-only boss update; damage and AI unchanged. Back up Main.qml first. Build Ctrl+Shift+B. Qt runtime not tested here.

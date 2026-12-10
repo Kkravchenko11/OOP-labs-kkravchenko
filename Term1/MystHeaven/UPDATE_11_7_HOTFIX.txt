@@ -1,0 +1,1 @@
+11.7 hotfix: automatic linear right-edge travel, no route markers; T/Y physical keys and Cyrillic equivalents. Older forest-first saves visit cathedral before citadel. Qt runtime not tested.

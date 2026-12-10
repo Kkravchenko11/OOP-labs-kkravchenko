@@ -1,0 +1,1 @@
+QT 12.1 + 12.2: U launcher (25 stamina), Space then J aerial attacks; G parry (15 stamina, 0.24 s window, 0.85 s cooldown), J counter within 1.2 s. Boss immune to lift. Existing sprites reused. Native tests passed; Qt runtime not tested.

@@ -1,0 +1,6 @@
+MystHeaven QT.10.4 — regression fixes
+Install over 10.2+10.3 in Term1/MystHeaven. Replace core/Battle.cpp and core/WorldMap.cpp. No changes to QML, input, save format or assets.
+Fixes: initialized checkpoints; reset hit indicators and stamina regeneration accumulator on respawn; stop combat tick after lethal poison; melee windup requires vertical overlap; safe gate arrival; save float precision.
+Native regression tests compiled with GCC C++17 and ASan/UBSan, passed all three difficulties. Travel and boss phase/ending tests use forced enemy HP fixture, not full real combat. Actual Qt/Windows playthrough not tested.
+Optional regression source is in tests/ (not part of game target). Run from game root with data folder present, preferably in a test copy. g++ -std=c++17 -Icore tests/regression.cpp core/*.cpp -o regression
+Manual checks: clear Ash; both routes; return with loot/checkpoint intact; boss phases and ending; resume after exit; test camera/air dash and input; FPS in Release at 2560x1440 with Balanced and High.

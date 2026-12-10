@@ -1,0 +1,4 @@
+QT.10.1 — новые цельные кадры ассасина.
+Распаковать в Term1/MystHeaven с заменой Main.qml и объединением assets.
+C++ и CMake не изменены. 16 новых PNG: slash2, slash3, spin, death.
+Сборка QML в Qt SDK не проверена.
