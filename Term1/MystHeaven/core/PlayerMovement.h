@@ -1,8 +1,12 @@
-#pragma once
+#ifndef MYSTHEAVEN_PLAYERMOVEMENT_H_INCLUDED
+#define MYSTHEAVEN_PLAYERMOVEMENT_H_INCLUDED
+#include <cstddef>
+
+using namespace std;
 
 class PlayerMovement
 {
-public:
+  public:
     PlayerMovement(float startX, float groundY, float width, float height);
     void Update(float deltaTime, bool left, bool right, float worldWidth);
     void SetLevel(int level);
@@ -21,15 +25,27 @@ public:
     float GetHeight() const;
     float GetGroundY() const;
     bool IsGrounded() const;
-private:
+    float GetSupportY() const
+    {
+        return supportY;
+    }
+    float GetVerticalSpeed() const
+    {
+        return verticalSpeed;
+    }
+
+  private:
     int level;
     float x;
     float y;
     float width;
     float height;
     float groundY;
+    float supportY;
     float verticalSpeed;
     bool grounded;
-    bool airJumpUsed=false, airDashUsed=false, airDashRight=true;
-    float airDashTime=0;
+    bool airJumpUsed = false, airDashUsed = false, airDashRight = true;
+    float airDashTime = 0;
 };
+
+#endif

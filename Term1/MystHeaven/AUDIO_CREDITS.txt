@@ -1,0 +1,11 @@
+Optional audio replacement sources — both CC0 (public domain dedication).
+StarNinjas — 20 Sword Sound Effects (Attacks and Clashes)
+https://opengameart.org/node/122900
+https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip
+https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip
+The author describes recording two knives moving against each other, then editing in Audacity.
+Spring Spring — Various Sound Effects
+https://opengameart.org/content/various-sound-effects-0
+https://creativecommons.org/publicdomain/zero/1.0/
+The installer records the actual source filename for each replacement in audio_downloads130/installed.txt.
+No third-party audio bytes are bundled in this archive; installer downloads them directly. Audio selection and compatibility have not been auditioned or tested on Windows.

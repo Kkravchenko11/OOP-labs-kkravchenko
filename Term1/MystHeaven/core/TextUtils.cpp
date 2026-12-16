@@ -1,6 +1,9 @@
 #include "TextUtils.h"
+#include <cstddef>
 
-int TextLength(const char* text)
+using namespace std;
+
+int TextUtils::TextLength(const char *text)
 {
     int length = 0;
     while (*(text + length) != '\0')
@@ -10,7 +13,7 @@ int TextLength(const char* text)
     return length;
 }
 
-void CopyText(char* destination, const char* source, int destinationSize)
+void TextUtils::CopyText(char *destination, const char *source, int destinationSize)
 {
     if (destinationSize <= 0)
     {
@@ -25,17 +28,17 @@ void CopyText(char* destination, const char* source, int destinationSize)
     *(destination + i) = '\0';
 }
 
-void AppendText(char* destination, const char* source, int destinationSize)
+void TextUtils::AppendText(char *destination, const char *source, int destinationSize)
 {
-    int length = TextLength(destination);
+    int length = TextUtils::TextLength(destination);
     if (length >= destinationSize - 1)
     {
         return;
     }
-    CopyText(destination + length, source, destinationSize - length);
+    TextUtils::CopyText(destination + length, source, destinationSize - length);
 }
 
-void AppendNumber(char* destination, int value, int destinationSize)
+void TextUtils::AppendNumber(char *destination, int value, int destinationSize)
 {
     char digits[16];
     int count = 0;
@@ -69,10 +72,10 @@ void AppendNumber(char* destination, int value, int destinationSize)
         ++length;
     }
     *(text + length) = '\0';
-    AppendText(destination, text, destinationSize);
+    TextUtils::AppendText(destination, text, destinationSize);
 }
 
-bool TextEquals(const char* first, const char* second)
+bool TextUtils::TextEquals(const char *first, const char *second)
 {
     int i = 0;
     while (*(first + i) != '\0' && *(first + i) == *(second + i))
@@ -82,14 +85,14 @@ bool TextEquals(const char* first, const char* second)
     return *(first + i) == *(second + i);
 }
 
-bool TextContains(const char* text, const char* part)
+bool TextUtils::TextContains(const char *text, const char *part)
 {
-    int partLength = TextLength(part);
+    int partLength = TextUtils::TextLength(part);
     if (partLength == 0)
     {
         return true;
     }
-    int textLength = TextLength(text);
+    int textLength = TextUtils::TextLength(text);
     for (int start = 0; start + partLength <= textLength; ++start)
     {
         int i = 0;
@@ -105,7 +108,7 @@ bool TextContains(const char* text, const char* part)
     return false;
 }
 
-int TextToNumber(const char* text)
+int TextUtils::TextToNumber(const char *text)
 {
     int i = 0;
     while (*(text + i) == ' ')
@@ -127,7 +130,7 @@ int TextToNumber(const char* text)
     return static_cast<int>(negative ? -result : result);
 }
 
-int ClampValue(int value, int low, int high)
+int TextUtils::ClampValue(int value, int low, int high)
 {
     if (value < low)
     {
@@ -140,7 +143,7 @@ int ClampValue(int value, int low, int high)
     return value;
 }
 
-int SplitText(const char* text, char separator, char* parts, int maxParts)
+int TextUtils::SplitText(const char *text, char separator, char *parts, int maxParts)
 {
     if (maxParts <= 0)
     {
@@ -148,27 +151,37 @@ int SplitText(const char* text, char separator, char* parts, int maxParts)
     }
     int count = 0;
     int position = 0;
-    *TextPart(parts, 0) = '\0';
+    *TextUtils::TextPart(parts, 0) = '\0';
     for (int i = 0; *(text + i) != '\0'; ++i)
     {
         char symbol = *(text + i);
         if (symbol == separator)
         {
-            *(TextPart(parts, count) + position) = '\0';
+            *(TextUtils::TextPart(parts, count) + position) = '\0';
             if (count + 1 >= maxParts)
             {
                 return count + 1;
             }
             ++count;
             position = 0;
-            *TextPart(parts, count) = '\0';
+            *TextUtils::TextPart(parts, count) = '\0';
         }
         else if (position < PART_SIZE - 1)
         {
-            *(TextPart(parts, count) + position) = symbol;
+            *(TextUtils::TextPart(parts, count) + position) = symbol;
             ++position;
         }
     }
-    *(TextPart(parts, count) + position) = '\0';
+    *(TextUtils::TextPart(parts, count) + position) = '\0';
     return count + 1;
+}
+
+char *TextUtils::TextPart(char *parts, int index)
+{
+    return parts + index * PART_SIZE;
+}
+
+const char *TextUtils::TextPart(const char *parts, int index)
+{
+    return parts + index * PART_SIZE;
 }

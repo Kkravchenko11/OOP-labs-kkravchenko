@@ -1,18 +1,30 @@
-#pragma once
+#ifndef MYSTHEAVEN_PLAYERANIMATION_H_INCLUDED
+#define MYSTHEAVEN_PLAYERANIMATION_H_INCLUDED
+#include <cstddef>
 
-enum AnimationState { ANIM_IDLE, ANIM_RUN, ANIM_JUMP };
+using namespace std;
+
+enum AnimationState
+{
+    ANIM_IDLE,
+    ANIM_RUN,
+    ANIM_JUMP
+};
 
 class PlayerAnimation
 {
-public:
+  public:
     PlayerAnimation();
     void Update(float deltaTime, bool moving, bool grounded, int direction);
     AnimationState GetState() const;
     int GetFrame() const;
     bool IsFacingRight() const;
-private:
+
+  private:
     AnimationState state;
     int frame;
     float elapsed;
     bool facingRight;
 };
+
+#endif

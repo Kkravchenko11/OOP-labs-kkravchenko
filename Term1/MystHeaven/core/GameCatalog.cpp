@@ -1,9 +1,11 @@
 #include "GameCatalog.h"
 #include "Level.h"
 #include "Enemy.h"
+#include <cstddef>
 
-GameCatalog::GameCatalog()
-    : items(nullptr), count(0), capacity(0)
+using namespace std;
+
+GameCatalog::GameCatalog() : items(nullptr), count(0), capacity(0)
 {
 }
 
@@ -12,7 +14,7 @@ GameCatalog::~GameCatalog()
     Clear();
 }
 
-void GameCatalog::Add(ComputerGame* item)
+void GameCatalog::Add(ComputerGame *item)
 {
     if (item == nullptr)
     {
@@ -21,7 +23,7 @@ void GameCatalog::Add(ComputerGame* item)
     if (count == capacity)
     {
         int newCapacity = capacity == 0 ? 8 : capacity * 2;
-        ComputerGame** bigger = new ComputerGame*[newCapacity];
+        ComputerGame **bigger = new ComputerGame *[newCapacity];
         for (int i = 0; i < count; ++i)
         {
             *(bigger + i) = *(items + i);
@@ -34,7 +36,7 @@ void GameCatalog::Add(ComputerGame* item)
     ++count;
 }
 
-bool GameCatalog::Replace(int index, ComputerGame* item)
+bool GameCatalog::Replace(int index, ComputerGame *item)
 {
     if (item == nullptr || index < 0 || index >= count)
     {
@@ -77,7 +79,7 @@ int GameCatalog::GetCount() const
     return count;
 }
 
-const ComputerGame* GameCatalog::Get(int index) const
+const ComputerGame *GameCatalog::Get(int index) const
 {
     if (index < 0 || index >= count)
     {
@@ -86,7 +88,7 @@ const ComputerGame* GameCatalog::Get(int index) const
     return *(items + index);
 }
 
-ComputerGame* GameCatalog::Get(int index)
+ComputerGame *GameCatalog::Get(int index)
 {
     if (index < 0 || index >= count)
     {
@@ -95,26 +97,26 @@ ComputerGame* GameCatalog::Get(int index)
     return *(items + index);
 }
 
-void GameCatalog::DescribeAll(char* buffer, int size) const
+void GameCatalog::DescribeAll(char *buffer, int size) const
 {
     *buffer = '\0';
     char line[DESCRIBE_SIZE];
     for (int i = 0; i < count; ++i)
     {
         (*(items + i))->Describe(line, DESCRIBE_SIZE);
-        AppendNumber(buffer, i + 1, size);
-        AppendText(buffer, ". ", size);
-        AppendText(buffer, line, size);
-        AppendText(buffer, "\n", size);
+        TextUtils::AppendNumber(buffer, i + 1, size);
+        TextUtils::AppendText(buffer, ". ", size);
+        TextUtils::AppendText(buffer, line, size);
+        TextUtils::AppendText(buffer, "\n", size);
     }
 }
 
-int GameCatalog::FindByName(const char* text, int* foundIndexes, int maxFound) const
+int GameCatalog::FindByName(const char *text, int *foundIndexes, int maxFound) const
 {
     int found = 0;
     for (int i = 0; i < count && found < maxFound; ++i)
     {
-        if (TextContains((*(items + i))->GetName(), text))
+        if (TextUtils::TextContains((*(items + i))->GetName(), text))
         {
             *(foundIndexes + found) = i;
             ++found;
@@ -123,7 +125,7 @@ int GameCatalog::FindByName(const char* text, int* foundIndexes, int maxFound) c
     return found;
 }
 
-int GameCatalog::FindByEntityType(EntityType type, int* foundIndexes, int maxFound) const
+int GameCatalog::FindByEntityType(EntityType type, int *foundIndexes, int maxFound) const
 {
     int found = 0;
     for (int i = 0; i < count && found < maxFound; ++i)
@@ -137,12 +139,12 @@ int GameCatalog::FindByEntityType(EntityType type, int* foundIndexes, int maxFou
     return found;
 }
 
-int GameCatalog::FindLevelsByDifficulty(int difficulty, int* foundIndexes, int maxFound) const
+int GameCatalog::FindLevelsByDifficulty(int difficulty, int *foundIndexes, int maxFound) const
 {
     int found = 0;
     for (int i = 0; i < count && found < maxFound; ++i)
     {
-        const Level* level = dynamic_cast<const Level*>(*(items + i));
+        const Level *level = dynamic_cast<const Level *>(*(items + i));
         if (level != nullptr && level->HasDifficulty(difficulty))
         {
             *(foundIndexes + found) = i;
@@ -152,12 +154,12 @@ int GameCatalog::FindLevelsByDifficulty(int difficulty, int* foundIndexes, int m
     return found;
 }
 
-int GameCatalog::FindEnemiesByLevel(int levelNumber, int* foundIndexes, int maxFound) const
+int GameCatalog::FindEnemiesByLevel(int levelNumber, int *foundIndexes, int maxFound) const
 {
     int found = 0;
     for (int i = 0; i < count && found < maxFound; ++i)
     {
-        const Enemy* enemy = dynamic_cast<const Enemy*>(*(items + i));
+        const Enemy *enemy = dynamic_cast<const Enemy *>(*(items + i));
         if (enemy != nullptr && enemy->GetLevelNumber() == levelNumber)
         {
             *(foundIndexes + found) = i;
