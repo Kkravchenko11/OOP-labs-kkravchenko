@@ -74,7 +74,7 @@ Item {
         id: dialogue
         visible: npc.speaking && npc.nearby
         width: 324
-        x: Bounds.max(12-npc.x, -width/2)
+        x: Bounds.larger(12-npc.x, -width/2)
         y: -103-height
         spacing: 3
         Caption {

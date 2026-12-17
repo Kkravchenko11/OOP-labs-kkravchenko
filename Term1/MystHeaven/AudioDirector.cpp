@@ -1,5 +1,7 @@
 #include "AudioDirector.h"
 
+using namespace std;
+
 int AudioDirector::Step(int surface)
 {
     if (surface < 0 || surface > 3)

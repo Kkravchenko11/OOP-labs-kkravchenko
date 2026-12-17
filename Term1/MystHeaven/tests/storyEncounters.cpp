@@ -4,7 +4,9 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
-#include <string>
+#include <cstring>
+
+using namespace std;
 
 int main()
 {
@@ -35,8 +37,8 @@ int main()
         {
             std::ifstream input(save);
             std::ofstream output(old);
-            std::string line;
-            while (std::getline(input, line) && line.find("STORY_1") != 0)
+            char line[8192]{};
+            while (input.getline(line, sizeof line) && std::strncmp(line, "STORY_1", sizeof "STORY_1" - 1) != 0)
                 output << line << '\n';
             output.close();
             assert(restored.LoadProgress(old, x));

@@ -15,6 +15,9 @@
 #include <QByteArray>
 #include <QString>
 #include "AudioDirector.h"
+
+using namespace std;
+
 class NativeAudio
 {
     struct Clip

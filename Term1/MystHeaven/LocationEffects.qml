@@ -56,14 +56,14 @@ Item {
             y: fx.horizon.y + modelData[1]
             visible: x > -120 && x < fx.width+120
             readonly property real phase: visible ? (fx.seconds + index*3.7 + 9) % (11+index*0.6) : 0
-            readonly property real fall: Bounds.max(0, Bounds.min(1, (phase-0.65)/1.35))
+            readonly property real fall: Bounds.larger(0, Bounds.smaller(1, (phase-0.65)/1.35))
             Canvas {
                 width: 84; height: 12
                 transformOrigin: Item.Left
                 rotation: rafter.modelData[2] + rafter.fall*113
                 x: -rafter.fall*35
                 y: 178*rafter.fall*rafter.fall
-                opacity: Bounds.min(1,rafter.phase*4, (1-rafter.fall)*3)
+                opacity: Bounds.smaller(1,rafter.phase*4, (1-rafter.fall)*3)
                 onPaint: {
                     const c = getContext("2d")
                     c.reset()
@@ -117,13 +117,13 @@ Item {
                     id: ring
                     readonly property real a: (leak.age-1-index*0.19)/1.05
                     visible: a > 0 && a < 1
-                    width: 7+63*Bounds.max(0,a)
+                    width: 7+63*Bounds.larger(0,a)
                     height: width
                     x: -width/2; y: -height/2; radius: width/2
                     transform: Scale { origin.y: ring.height/2; yScale: 0.21 }
                     color: "transparent"
                     border.color: "#b0efff"; border.width: 2
-                    opacity: 0.9*Bounds.max(0,1-a)
+                    opacity: 0.9*Bounds.larger(0,1-a)
                 }
             }
         }
@@ -140,7 +140,7 @@ Item {
             y: fx.horizon.y+modelData[1]
             visible: x > -24 && x < fx.width+24
             readonly property real age: visible ? (fx.seconds+index*3.9) % (7.2+index*0.28) : 0
-            opacity: Bounds.max(0, Bounds.min(1, age*2, (3.9-age)*1.6, Math.abs(age-2.1)*10))
+            opacity: Bounds.larger(0, Bounds.smaller(1, age*2, (3.9-age)*1.6, Math.abs(age-2.1)*10))
             Image {
                 width: 57; height: 35; x: -28; y: -17
                 source: fx.assets + "lighting145/halo_blood.png"
@@ -179,7 +179,7 @@ Item {
             y: fly ? 265+146*Math.sin(seed)+32*Math.cos(t*1.24+seed)
                : ember ? 520-age*285 : rock ? -18+720*age*age : age*640-20
             opacity: fly ? 0.2+0.79*Math.pow(Math.sin(seed+1.7*t),4)
-                         : Bounds.min(1,age*6,(1-age)*5)*(rock ? 0.91 : ember ? 1 : 0.69)
+                         : Bounds.smaller(1,age*6,(1-age)*5)*(rock ? 0.91 : ember ? 1 : 0.69)
             Image {
                 visible: mote.fly || mote.ember
                 anchors.centerIn: parent

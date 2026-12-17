@@ -2,7 +2,9 @@
 #include <cassert>
 #include <fstream>
 #include <cstdio>
-#include <string>
+#include <cstring>
+
+using namespace std;
 
 int main()
 {
@@ -22,9 +24,9 @@ int main()
     {
         std::ifstream in("tree_base.txt");
         std::ofstream out("tree_test.txt");
-        std::string line;
-        while(std::getline(in,line))
-            out<<(line.find("PROGRESSION_1")==0 ? "PROGRESSION_1 975 0 0 0" : line)<<'\n';
+        char line[8192]{};
+        while(in.getline(line, sizeof line))
+            out<<(std::strncmp(line, "PROGRESSION_1", sizeof "PROGRESSION_1" - 1) == 0 ? "PROGRESSION_1 975 0 0 0" : line)<<'\n';
     }
     float x;
     assert(b.LoadProgress("tree_test.txt",x));

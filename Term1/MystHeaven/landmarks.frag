@@ -1,4 +1,7 @@
 #version 440
+
+float larger(float a, float b) { return a > b ? a : b; }
+vec2 smaller(vec2 a, vec2 b) { return mix(b, a, lessThan(a, b)); }
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -39,7 +42,7 @@ void main()
 {
     vec2 uv = qt_TexCoord0;
     vec2 p = region.xy + uv * region.zw;
-    vec2 rim = smoothstep(vec2(0), vec2(0.12), min(uv, 1.0-uv));
+    vec2 rim = smoothstep(vec2(0), vec2(0.12), smaller(uv, 1.0-uv));
     float alpha = rim.x * rim.y;
     vec3 art = texture(source, p * pixelSize).rgb;
     vec3 color = art;
@@ -58,7 +61,7 @@ void main()
     } else if (kind < 2.5) {
         // The pulse follows crimson fibres in the original roots.
         float pulse = pow(0.5+0.5*sin(time*2.45 - p.x*0.021 + p.y*0.037), 3.0);
-        alpha *= smoothstep(0.035,0.19,art.r-max(art.g,art.b));
+        alpha *= smoothstep(0.035,0.19,art.r-larger(art.g,art.b));
         color += vec3(0.66,0.055,0.025) * (0.09 + pulse);
     } else if (kind < 3.5) {
         // Inverse rigid rotation about the top link. The shorter pendulums
@@ -78,7 +81,7 @@ void main()
         color += vec3(0.049,0.029,0.011)*smoothstep(0.53,0.92,color.r)*sin(time*4.2+phase);
     } else {
         // A single storm front crosses all the windows. Mask the stone tracery.
-        alpha *= smoothstep(0.09,0.47,art.r-max(art.g,art.b));
+        alpha *= smoothstep(0.09,0.47,art.r-larger(art.g,art.b));
         vec2 q = (p + vec2(time*33.0, 0.0)) * vec2(0.009,0.024);
         float cloud = noise(q)*0.62 + noise(q*2.3)*0.26 + noise(q*5.1)*0.12;
         color *= 1.14 - 0.64*smoothstep(0.24,0.77,cloud);

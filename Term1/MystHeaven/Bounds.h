@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
+using namespace std;
+
 class Bounds : public QObject
 {
     Q_OBJECT
@@ -11,11 +13,11 @@ class Bounds : public QObject
     QML_SINGLETON
 
   public:
-    Q_INVOKABLE double min(double a, double b) const;
-    Q_INVOKABLE double min(double a, double b, double c) const;
-    Q_INVOKABLE double min(double a, double b, double c, double d) const;
-    Q_INVOKABLE double max(double a, double b) const;
-    Q_INVOKABLE double max(double a, double b, double c) const;
+    Q_INVOKABLE double smaller(double a, double b) const;
+    Q_INVOKABLE double smaller(double a, double b, double c) const;
+    Q_INVOKABLE double smaller(double a, double b, double c, double d) const;
+    Q_INVOKABLE double larger(double a, double b) const;
+    Q_INVOKABLE double larger(double a, double b, double c) const;
 };
 
 #endif

@@ -512,7 +512,7 @@ ApplicationWindow {
  // Continuous wall-time clock for atmosphere; independent of combat hit-stop and quality tier.
  property real atmosphereClock: 0
  function atmosphereDelta(dt) {
-    return Bounds.max(0, Bounds.min(0.05, dt))
+    return Bounds.larger(0, Bounds.smaller(0.05, dt))
  }
  function isInView(x, y, w, h, cameraX, cameraY, margin) {
     return x+cameraX+w>-margin && x+cameraX<1000+margin && y+cameraY+h>-margin && y+cameraY<600+margin
@@ -521,10 +521,10 @@ ApplicationWindow {
  // Camera progress is clamped once; each physical layer travels a different distance.
  // Keeping the layer wider than the viewport avoids the empty edges of raw camera*factor.
  function parallaxProgress(camera, worldWidth, viewportWidth) {
-    return Bounds.max(0, Bounds.min(1, (camera || 0) / Bounds.max(1, (worldWidth || viewportWidth) - viewportWidth)))
+    return Bounds.larger(0, Bounds.smaller(1, (camera || 0) / Bounds.larger(1, (worldWidth || viewportWidth) - viewportWidth)))
  }
  function parallaxOffset(progress, layerWidth, viewportWidth) {
-    return -Bounds.max(0, layerWidth - viewportWidth) * Bounds.max(0, Bounds.min(1, progress))
+    return -Bounds.larger(0, layerWidth - viewportWidth) * Bounds.larger(0, Bounds.smaller(1, progress))
  }
 
  function wrapOffset(value, period) {
@@ -563,7 +563,7 @@ ApplicationWindow {
         var assetSize = groundSizes[name] || [224, 125]
         var smallRock = name === "outskirts_decor2_part0" || name === "outskirts_decor2_part1"
         var target = smallRock ? 34 + i % 19 : 58 + (i * 29 % 52)
-        var width = lamp ? 75 : Bounds.min(assetSize[0], target)
+        var width = lamp ? 75 : Bounds.smaller(assetSize[0], target)
         var height = lamp ? 145 : width * assetSize[1] / assetSize[0]
         var previous = result[result.length - 1]
         var clear = !previous || x - previous.x >= (width + previous.w) / 2 + 3
@@ -633,7 +633,7 @@ ApplicationWindow {
     var px = s.px, py = s.feet-50
     function consider(x,y,r,tone) {
         var dx=px-x, dy=py-y
-        var power=Bounds.max(0,1-Math.sqrt(dx*dx+dy*dy)/r)
+        var power=Bounds.larger(0,1-Math.sqrt(dx*dx+dy*dy)/r)
         if (power>0 && (!best || power>best.power)) best={power:power,tone:tone}
     }
     var objects=s.objects || []
@@ -655,7 +655,7 @@ ApplicationWindow {
  onLightClockChanged: heroLocalLight=heroLight()
  onDetailedLightingChanged: heroLocalLight=heroLight()
  property string attackLightTone: s.parrying || s.counterReady ? "cold" : s.skill===1 ? "warm" : s.skill===2 ? "violet" : s.skill===3 || s.spin ? "blood" : s.skill===4 ? "gold" : (s.weaponId===10 ? "warm" : s.weaponId===13 ? "blood" : s.weaponId===7 ? "gold" : "silver")
- property real attackLightPower: combatFx && s.alive ? (s.parrying ? 0.78 : s.attacking ? Bounds.max(0,Math.sin(Math.PI*Bounds.max(0,Bounds.min(1,s.attackProgress||0)))) : (s.exceed||0)*0.13) : 0
+ property real attackLightPower: combatFx && s.alive ? (s.parrying ? 0.78 : s.attacking ? Bounds.larger(0,Math.sin(Math.PI*Bounds.larger(0,Bounds.smaller(1,s.attackProgress||0)))) : (s.exceed||0)*0.13) : 0
  component HeroAtlas: Item {
     id: atlas
     property string assetRoot: ""
@@ -665,8 +665,8 @@ ApplicationWindow {
     property var movementRows: ["idle","run","run_extra","jump","roll","hurt","land","heal","rest","down"]
     property var combatRows: ["attack","slash2","slash3","spin","crescent","pierce","launcher","counter","parry","airslash"]
     property int combatRow: combatRows.indexOf(spritePose)
-    property int moveRow: Bounds.max(0,movementRows.indexOf(spritePose === "run" && spriteFrame >= 8 ? "run_extra" : spritePose))
-    property int cell: spritePose === "run" ? Bounds.max(0,Bounds.min(11,spriteFrame))%8 : Bounds.max(0,Bounds.min(7,spriteFrame))
+    property int moveRow: Bounds.larger(0,movementRows.indexOf(spritePose === "run" && spriteFrame >= 8 ? "run_extra" : spritePose))
+    property int cell: spritePose === "run" ? Bounds.larger(0,Bounds.smaller(11,spriteFrame))%8 : Bounds.larger(0,Bounds.smaller(7,spriteFrame))
     clip: true
     Item {
         anchors.fill: parent
@@ -683,7 +683,7 @@ ApplicationWindow {
             visible: atlas.combatRow >= 0
             anchors.fill: parent
             columns: 8; rows: 10
-            frameIndex: Bounds.max(0,atlas.combatRow) * columns + atlas.cell
+            frameIndex: Bounds.larger(0,atlas.combatRow) * columns + atlas.cell
             source: atlas.assetRoot+"combat.png"
             sharpness: 0.88
         }
@@ -698,8 +698,8 @@ ApplicationWindow {
     property int rows: 2
     property bool mirror: false
     property real fitAspect: 0
-    property real cellWidth: fitAspect>0 ? Bounds.min(width,height*fitAspect) : width
-    property real cellHeight: fitAspect>0 ? Bounds.min(height,width/fitAspect) : height
+    property real cellWidth: fitAspect>0 ? Bounds.smaller(width,height*fitAspect) : width
+    property real cellHeight: fitAspect>0 ? Bounds.smaller(height,width/fitAspect) : height
     Item {
         id: viewport
         width: sheet.cellWidth; height: sheet.cellHeight
@@ -717,7 +717,7 @@ ApplicationWindow {
  component GroundShadow: Image {
     anchors.horizontalCenter: parent.horizontalCenter
     width: parent.width * 1.18
-    height: Bounds.min(13, width * 0.17)
+    height: Bounds.smaller(13, width * 0.17)
     y: parent.height - height * 0.34
     source: win.lightArt + "contact.png"
     opacity: 0.88
@@ -735,14 +735,14 @@ ApplicationWindow {
     property real strength: 1
     property string tone: "warm"
     property var surface: drawPatch && worldX-sceneWindow.s.camera+radius>=0 && worldX-sceneWindow.s.camera-radius<=1000 ? sceneWindow.surface(worldX,footY) : null
-    property real edge: surface ? Bounds.max(surface.left,worldX-radius) : worldX
-    property real endEdge: surface ? Bounds.min(surface.right,worldX+radius) : worldX
-    property real distance: surface ? Bounds.max(0,surface.y-footY) : 999
+    property real edge: surface ? Bounds.larger(surface.left,worldX-radius) : worldX
+    property real endEdge: surface ? Bounds.smaller(surface.right,worldX+radius) : worldX
+    property real distance: surface ? Bounds.larger(0,surface.y-footY) : 999
     x: edge-sceneWindow.s.camera-parentX
     y: (surface ? surface.y : 500)-parentY-(shadow ? height*.52 : 0)
-    width: Bounds.max(0,endEdge-edge); height: shadow ? 16 : 32
+    width: Bounds.larger(0,endEdge-edge); height: shadow ? 16 : 32
     visible: drawPatch && !!surface && width>0 && distance<245 && strength>0.01 && y+parentY-(sceneWindow.s.cameraY||0)+height>=0 && y+parentY-(sceneWindow.s.cameraY||0)<600
-    opacity: Bounds.max(0,Bounds.min(1,strength*(1-distance/245)))
+    opacity: Bounds.larger(0,Bounds.smaller(1,strength*(1-distance/245)))
     clip: true
     Image {
         x: patch.worldX-patch.radius-patch.edge; y: 0
@@ -788,7 +788,7 @@ ApplicationWindow {
  readonly property bool highEffects: effectQuality === 2
  property real animationPending: 0
  property string chargeLight: (s.exceed||0) >= 3 ? "crimson" : (s.exceed||0) === 2 ? "amber" : "gold"
- function applyScreen() { if(s.mode) win.showFullScreen(); else {win.showNormal();win.width=Bounds.min(s.width,Screen.desktopAvailableWidth);win.height=Bounds.min(s.height,Screen.desktopAvailableHeight-60)} }
+ function applyScreen() { if(s.mode) win.showFullScreen(); else {win.showNormal();win.width=Bounds.smaller(s.width,Screen.desktopAvailableWidth);win.height=Bounds.smaller(s.height,Screen.desktopAvailableHeight-60)} }
  Component.onCompleted: {handleState(); applyScreen(); keys.forceActiveFocus()}
  property bool gameplayActive: s.session && s.page < 0 && !s.scene && !s.inventory && !s.traveling
  onGameplayActiveChanged: if (gameplayActive) Qt.callLater(function() { keys.forceActiveFocus() })
@@ -805,11 +805,11 @@ ApplicationWindow {
         if (win.gameplayActive && !s.residentLine && !(s.alive && s.hitStopping)) {
 
 
-            win.animationPending += Bounds.min(0.10,Bounds.max(0,frameTime))
+            win.animationPending += Bounds.smaller(0.10,Bounds.larger(0,frameTime))
             var ticks = Math.floor((win.animationPending+0.0000001)*60)
             if (ticks > 0) {
                 win.animTime += ticks/60
-                win.animationPending = Bounds.max(0,win.animationPending-ticks/60)
+                win.animationPending = Bounds.larger(0,win.animationPending-ticks/60)
             }
         }
     }
@@ -867,7 +867,7 @@ ApplicationWindow {
     property color bottomColor: "#721c34"
     property string legend: ""
     color: "#241b26"; border.color: "#665047"; radius: 2; clip: true
-    Rectangle { x: 1; y: 1; height: Bounds.max(0,parent.height-2); width: Bounds.max(0,parent.width-2)*Bounds.max(0,Bounds.min(1,meter.fraction)); radius: 1
+    Rectangle { x: 1; y: 1; height: Bounds.larger(0,parent.height-2); width: Bounds.larger(0,parent.width-2)*Bounds.larger(0,Bounds.smaller(1,meter.fraction)); radius: 1
         gradient: Gradient { GradientStop {position:0;color:meter.topColor} GradientStop {position:1;color:meter.bottomColor} }
         Behavior on width { enabled: !win.reducedEffects; NumberAnimation {duration: 110} }
     }
@@ -900,10 +900,10 @@ ApplicationWindow {
  }
  function resolutionIndex() {
     var values = [1280,1600,1920,2560,3840]
-    return Bounds.max(0, values.indexOf(s.width))
+    return Bounds.larger(0, values.indexOf(s.width))
  }
  Item {id: keys; anchors.fill:parent; focus:true; Keys.priority: Keys.BeforeItem; Keys.onPressed: event=>{if(win.splash){if(!event.isAutoRepeat)win.skipIntro();event.accepted=true;return}if(win.pendingLaunch){event.accepted=true;return}if(event.key===Qt.Key_F11&&!event.isAutoRepeat){if(win.visibility===Window.FullScreen)win.showNormal();else win.showFullScreen()}else if (!event.isAutoRepeat || event.key === Qt.Key_Up || event.key === Qt.Key_Down) game.Key(event.key,true,event.isAutoRepeat);event.accepted=true}; Keys.onReleased: event=>{if(!event.isAutoRepeat) game.Key(event.key,false,false);event.accepted=true}
- Item { id: stage; width:1000;height:600; anchors.centerIn:parent; scale:Bounds.min(keys.width/width,keys.height/height); clip:true
+ Item { id: stage; width:1000;height:600; anchors.centerIn:parent; scale:Bounds.smaller(keys.width/width,keys.height/height); clip:true
  readonly property real parallaxProgress: win.parallaxProgress(s.camera, s.worldWidth, width)
  // The painted panorama also provides the coordinate system for the fires.
  SharpImage {
@@ -913,9 +913,9 @@ ApplicationWindow {
     x: win.parallaxOffset(stage.parallaxProgress, width, stage.width)
     // Expose the candle reflections above the floor. As the camera climbs,
     // restore the lower margin before the floor leaves the 600 px viewport.
-    readonly property real climb: Bounds.max(0, -(win.s.cameraY || 0))
-    y: -170 + Bounds.min(165, climb * 0.38)
-       - (win.s.level === 2 ? Bounds.max(0, 76 - climb * 0.4) : 0)
+    readonly property real climb: Bounds.larger(0, -(win.s.cameraY || 0))
+    y: -170 + Bounds.smaller(165, climb * 0.38)
+       - (win.s.level === 2 ? Bounds.larger(0, 76 - climb * 0.4) : 0)
     source: win.hdArt+win.s.background+".png"
     sharpness: 0.42
  }
@@ -966,7 +966,7 @@ ApplicationWindow {
             required property int index
             x:index*1024-haze.scroll
             visible: x+width>0 && x<1000
-            y:245+Bounds.max(0,Bounds.min(115,-(s.cameraY||0)*0.25))+6*Math.sin(win.atmosphereClock*0.35)
+            y:245+Bounds.larger(0,Bounds.smaller(115,-(s.cameraY||0)*0.25))+6*Math.sin(win.atmosphereClock*0.35)
             width:1024; height:250
             source:win.depthArt+s.background+"_haze.png"
             opacity:s.level===2?0.10:(s.level===3?0.20:0.24)
@@ -1024,9 +1024,9 @@ ApplicationWindow {
         model: (terrainFloor.spans).length
         delegate: Item {
             required property int index; property var entry: (terrainFloor.spans)[index]
-            property real worldLeft: Bounds.max(entry.start, s.camera)
-            property real worldRight: Bounds.min(entry.end, s.camera + 1000)
-            x: worldLeft - s.camera; width: Bounds.max(0, worldRight - worldLeft)
+            property real worldLeft: Bounds.larger(entry.start, s.camera)
+            property real worldRight: Bounds.smaller(entry.end, s.camera + 1000)
+            x: worldLeft - s.camera; width: Bounds.larger(0, worldRight - worldLeft)
             height: 100; clip: true; visible: width > 0
             Image {
                 x: -((parent.worldLeft % 512 + 512) % 512)
@@ -1098,7 +1098,7 @@ ApplicationWindow {
         id: gallery
         required property int index
         property var entry: win.geometryPlatforms[index] || ({x:0,y:500,width:0,style:0})
-        x: entry.x-s.camera; y: entry.y; width: entry.width; height: Bounds.max(35,500-entry.y)
+        x: entry.x-s.camera; y: entry.y; width: entry.width; height: Bounds.larger(35,500-entry.y)
         property bool prefetch: x+width> -520 && x<1520
         visible: x+width>0 && x<1000 && y+height+verticalWorld.y>0 && y+verticalWorld.y<600
 
@@ -1163,7 +1163,7 @@ ApplicationWindow {
         property bool destroyed: !!win.broken[index]
         property real burstStart: -1
         onDestroyedChanged: burstStart = destroyed ? win.animTime : -1
-        property real burstAge: destroyed && burstStart>=0 && visible && win.combatFx && !win.reducedEffects ? Bounds.max(0,win.animTime-burstStart) : 1
+        property real burstAge: destroyed && burstStart>=0 && visible && win.combatFx && !win.reducedEffects ? Bounds.larger(0,win.animTime-burstStart) : 1
         x: entry.x-s.camera-width/2; y:500-height
         width:48; height:38
         visible: x+width> -90 && x<1090 && y+verticalWorld.y<620 && y+height+verticalWorld.y> -50
@@ -1171,7 +1171,7 @@ ApplicationWindow {
         SharpImage {
             readonly property string sprite: breakable.entry.kind + (breakable.destroyed ? "_debris" : "")
             readonly property var dimensions: win.groundSizes[sprite]
-            readonly property real ratio: Bounds.min(parent.width / dimensions[0], parent.height / dimensions[1])
+            readonly property real ratio: Bounds.smaller(parent.width / dimensions[0], parent.height / dimensions[1])
             width: dimensions[0] * ratio
             height: dimensions[1] * ratio
             anchors.horizontalCenter: parent.horizontalCenter
@@ -1180,18 +1180,18 @@ ApplicationWindow {
         }
         Image {
             visible: breakable.burstAge<0.55
-            property real p: Bounds.min(1,breakable.burstAge/0.55)
+            property real p: Bounds.smaller(1,breakable.burstAge/0.55)
             width: 75+65*p; height:45+20*p
             x:(parent.width-width)/2; y:parent.height-height-p*15
             source:win.depthArt+"break_dust.png"
-            opacity:visible?(1-p)*Bounds.min(1,p*8)*0.85:0
+            opacity:visible?(1-p)*Bounds.smaller(1,p*8)*0.85:0
             smooth:true; cache:true
         }
         Repeater {
             model: breakable.burstAge<0.45 && win.highEffects ? 6 : 0
             delegate: Rectangle {
                 required property int index
-                property real p: Bounds.min(1,breakable.burstAge/0.45)
+                property real p: Bounds.smaller(1,breakable.burstAge/0.45)
                 width:3+index%3; height:2+index%2
                 color:index%2?"#946b45":"#bb9668"
                 x:breakable.width/2+(index-2.5)*p*24
@@ -1286,7 +1286,7 @@ ApplicationWindow {
         drawPatch: win.combatFx && !win.reducedEffects && enemyVisual.visible && entry.hp>0
         worldX: entry.x; footY: (entry.feet||500)-(entry.lift||0)
         parentX: enemyVisual.x; parentY: enemyVisual.y
-        radius: enemyVisual.width*.43+Bounds.min(15,(entry.lift||0)*.1)
+        radius: enemyVisual.width*.43+Bounds.smaller(15,(entry.lift||0)*.1)
         strength: .81; shadow: true
     }
     Image {
@@ -1325,22 +1325,22 @@ ApplicationWindow {
                 onPoseChanged: poseStart = win.animTime
                 onActorIdChanged: poseStart = win.animTime
                 Component.onCompleted: poseStart = win.animTime
-                property real poseAge: enemyVisual.visible ? Bounds.max(0,win.animTime-poseStart) : 0
-                property real windupProgress: Bounds.max(0,Bounds.min(1,entry.boss ? (s.bossCast||0) : 1-(entry.windupTime||0)/Bounds.max(0.01,entry.windupDuration||0.32)))
-                property real strikeProgress: Bounds.max(0,Bounds.min(1,1-(entry.strikeTime||0)/(entry.boss?0.38:(entry.strikeDuration||0.24))))
-                property real deathProgress: Bounds.max(0,Bounds.min(1,1-(entry.death||0)/(entry.boss?1.2:0.65)))
+                property real poseAge: enemyVisual.visible ? Bounds.larger(0,win.animTime-poseStart) : 0
+                property real windupProgress: Bounds.larger(0,Bounds.smaller(1,entry.boss ? (s.bossCast||0) : 1-(entry.windupTime||0)/Bounds.larger(0.01,entry.windupDuration||0.32)))
+                property real strikeProgress: Bounds.larger(0,Bounds.smaller(1,1-(entry.strikeTime||0)/(entry.boss?0.38:(entry.strikeDuration||0.24))))
+                property real deathProgress: Bounds.larger(0,Bounds.smaller(1,1-(entry.death||0)/(entry.boss?1.2:0.65)))
                 property real walkRate: entry.boss ? (s.bossPhase===2?23:18) : entry.sprite==="hound"||entry.sprite==="scarlet_spider" ? 25 : entry.evading?23:18
                 property bool creature: artSet === "hound" || artSet === "spider"
-                property int frame: !enemyVisual.visible ? 0 : pose === "death" ? Bounds.min(7,Math.floor(deathProgress*8)) : pose === "attack" ? Bounds.min(7,Math.floor(strikeProgress*8)) : pose === "windup" ? Bounds.min(7,Math.floor(windupProgress*8)) : pose === "hurt" ? Bounds.min(7,Math.floor(poseAge*25)) : Math.floor(poseAge*(pose === "idle" ? 8 : walkRate))%8
+                property int frame: !enemyVisual.visible ? 0 : pose === "death" ? Bounds.smaller(7,Math.floor(deathProgress*8)) : pose === "attack" ? Bounds.smaller(7,Math.floor(strikeProgress*8)) : pose === "windup" ? Bounds.smaller(7,Math.floor(windupProgress*8)) : pose === "hurt" ? Bounds.smaller(7,Math.floor(poseAge*25)) : Math.floor(poseAge*(pose === "idle" ? 8 : walkRate))%8
                 property int idleStep: enemyVisual.visible && pose === "idle" ? Math.floor(poseAge*7)%6 : 0
-                property int artFrame: !enemyVisual.visible ? 0 : pose === "idle" ? (idleStep<=3?idleStep:6-idleStep) : pose === "walk" ? Math.floor(poseAge*walkRate)%4 : pose === "windup" ? (windupProgress<0.55?0:1) : pose === "attack" ? (strikeProgress<0.52?0:1) : pose === "death" ? Bounds.min(2,Math.floor(deathProgress*3)) : 0
+                property int artFrame: !enemyVisual.visible ? 0 : pose === "idle" ? (idleStep<=3?idleStep:6-idleStep) : pose === "walk" ? Math.floor(poseAge*walkRate)%4 : pose === "windup" ? (windupProgress<0.55?0:1) : pose === "attack" ? (strikeProgress<0.52?0:1) : pose === "death" ? Bounds.smaller(2,Math.floor(deathProgress*3)) : 0
                 property int cols: artSet.length>0 ? 4 : 8
                 property int rows: artSet.length>0 ? 4 : 6
                 property int poseIndex: ["idle","walk","windup","attack","hurt","death"].indexOf(pose)
-                property int cellIndex: artSet.length>0 ? [0,4,8,10,12,13][Bounds.max(0,poseIndex)]+artFrame : Bounds.max(0,poseIndex)*8+frame
+                property int cellIndex: artSet.length>0 ? [0,4,8,10,12,13][Bounds.larger(0,poseIndex)]+artFrame : Bounds.larger(0,poseIndex)*8+frame
                 property string atlasFile: artSet.length>0 ? "m_"+artSet : (entry.rank||0)>0 ? "e_"+s.level+"_"+entry.rank : "l_"+entry.sprite
                 property real lunge: pose==="attack" ? Math.sin(Math.PI*strikeProgress) : 0
-                property real bossMorph: entry.boss && (s.bossTransition||0)>0 ? Math.sin(Math.PI*Bounds.max(0,Bounds.min(1,1-s.bossTransition/1.1))) : 0
+                property real bossMorph: entry.boss && (s.bossTransition||0)>0 ? Math.sin(Math.PI*Bounds.larger(0,Bounds.smaller(1,1-s.bossTransition/1.1))) : 0
                 property real anticipation: pose==="windup" ? Math.sin(Math.PI*windupProgress*0.5) : 0
                 property bool faceRight: entry.boss ? s.bossFacingRight : aimRight
                 width: parent.height*192/108; height: width
@@ -1348,7 +1348,7 @@ ApplicationWindow {
                 clip: true
                 transformOrigin: Item.Bottom
                 rotation: (faceRight?1:-1)*(pose==="hurt"?-5:pose==="windup"?-3*anticipation:pose==="attack"?4*lunge:0)
-                opacity: entry.hp<=0 ? Bounds.min(1,(entry.death||0)*(entry.boss?3:5)) : 1
+                opacity: entry.hp<=0 ? Bounds.smaller(1,(entry.death||0)*(entry.boss?3:5)) : 1
                 transform: Scale {
                     origin.x: enemyBody.width/2; origin.y: enemyBody.height*156/192
                     xScale: (enemyBody.faceRight?1:-1)*(enemyBody.pose==="idle" && enemyVisual.visible && !win.reducedEffects ? 1+0.009*Math.sin(enemyBody.poseAge*3.2)+0.055*enemyBody.bossMorph : 1+0.035*enemyBody.lunge+0.055*enemyBody.bossMorph)
@@ -1372,7 +1372,7 @@ ApplicationWindow {
         drawPatch: win.detailedLighting && enemyVisual.visible && miniWarning.visible
         worldX: ((entry.miniLeft||0)+(entry.miniRight||0))/2
         footY: entry.feet||500; parentX: enemyVisual.x; parentY: enemyVisual.y
-        radius: Bounds.max(25,Bounds.min(190,((entry.miniRight||0)-(entry.miniLeft||0))/2))
+        radius: Bounds.larger(25,Bounds.smaller(190,((entry.miniRight||0)-(entry.miniLeft||0))/2))
         tone: entry.miniAttack===2?"cold":entry.miniAttack===3?"blood":"warm"
         strength: entry.windup ? .45*miniWarning.charge : .72*(1-miniWarning.burst)
     }
@@ -1380,10 +1380,10 @@ ApplicationWindow {
         id: miniWarning
         visible: entry.rank===2 && entry.hp>0 && (entry.windup||entry.strike) && (entry.miniAttack||0)>0
         x: (entry.miniLeft||0)-entry.x+enemyVisual.width/2
-        y: enemyVisual.height; width: Bounds.max(0,(entry.miniRight||0)-(entry.miniLeft||0)); height: 1
+        y: enemyVisual.height; width: Bounds.larger(0,(entry.miniRight||0)-(entry.miniLeft||0)); height: 1
         z: 3
-        property real charge: Bounds.max(0,Bounds.min(1,1-(entry.windupTime||0)/Bounds.max(.01,entry.windupDuration||.5)))
-        property real burst: Bounds.max(0,Bounds.min(1,1-(entry.strikeTime||0)/Bounds.max(.01,entry.strikeDuration||.32)))
+        property real charge: Bounds.larger(0,Bounds.smaller(1,1-(entry.windupTime||0)/Bounds.larger(.01,entry.windupDuration||.5)))
+        property real burst: Bounds.larger(0,Bounds.smaller(1,1-(entry.strikeTime||0)/Bounds.larger(.01,entry.strikeDuration||.32)))
         Text {
             anchors.horizontalCenter: parent.horizontalCenter; y:-35; visible:entry.windup
             text:entry.miniAttack===1?win.translate("EMBER SWEEP"):entry.miniAttack===2?win.translate("ABYSSAL LUNGE"):entry.miniAttack===3?win.translate("THORNBURST"):win.translate("CLEAVE")
@@ -1412,20 +1412,20 @@ ApplicationWindow {
         y: -13; width: 168; height: 24
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: -15; text: (entry.rank===2 ? "◆ " : "◇ ")+win.translate(entry.name); color: entry.rank===2?"#efba68":"#d9ad85"; font.pixelSize: 12; font.bold: true; style: Text.Outline; styleColor: "#18121b" }
         Rectangle { x: 14; y: 2; width: 140; height: 7; color: "#261921"; border.color: "#ae8550"
-            Rectangle { x: 1; y: 1; width: (parent.width-2)*Bounds.max(0,entry.hp/Bounds.max(1,entry.maxHp)); height: parent.height-2; color: entry.rank===2?"#d68b42":"#ac4a54" }
+            Rectangle { x: 1; y: 1; width: (parent.width-2)*Bounds.larger(0,entry.hp/Bounds.larger(1,entry.maxHp)); height: parent.height-2; color: entry.rank===2?"#d68b42":"#ac4a54" }
         }
     }
     Item {
         id: impactFx
-        property real age: enemyVisual.visible && enemyVisual.impactStart>=0 ? Bounds.min(0.30,Bounds.max(0,win.animTime-enemyVisual.impactStart)) : 0.30
-        property real progress: Bounds.min(1, age/0.30)
+        property real age: enemyVisual.visible && enemyVisual.impactStart>=0 ? Bounds.smaller(0.30,Bounds.larger(0,win.animTime-enemyVisual.impactStart)) : 0.30
+        property real progress: Bounds.smaller(1, age/0.30)
         visible: win.combatFx && enemyVisual.visible && age < 0.30
         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height*0.46
         width: 1; height: 1
         FxAtlas {
             x:-48; y:-48; width:96; height:96
-            art:win.fxAtlas("impact"); frameIndex:impactFx.visible ? Bounds.min(7,Math.floor(impactFx.progress*8)) : 0
-            opacity: Bounds.min(1,(1-impactFx.progress)*2.3)
+            art:win.fxAtlas("impact"); frameIndex:impactFx.visible ? Bounds.smaller(7,Math.floor(impactFx.progress*8)) : 0
+            opacity: Bounds.smaller(1,(1-impactFx.progress)*2.3)
         }
         Repeater {
             model: impactFx.visible ? (win.highEffects ? 8 : win.reducedEffects ? 0 : 3) : 0
@@ -1437,7 +1437,7 @@ ApplicationWindow {
                 property bool ember: index%3===0
                 x: Math.cos(angle)*spread*(25+index%4*10)
                 y: Math.sin(angle)*spread*37 + 25*phase*phase
-                width: ember?2:Bounds.max(1,6-4*phase)
+                width: ember?2:Bounds.larger(1,6-4*phase)
                 height: ember?2:1.5
                 radius: ember?1:0.5
                 rotation: Math.atan2(Math.sin(angle)*37*(2-2*phase)+50*phase,Math.cos(angle)*(25+index%4*10)*(2-2*phase))*180/Math.PI
@@ -1446,14 +1446,14 @@ ApplicationWindow {
             }
         }
     }
- Rectangle {visible:entry.hp>0 && !entry.boss && !(entry.rank>0);anchors.horizontalCenter:parent.horizontalCenter;y:-6;width:55;height:5;color:"#2a1c20";Rectangle {width:parent.width*Bounds.max(0,entry.hp/entry.maxHp);height:parent.height;color:"#ae343b"}} Text {anchors.horizontalCenter:parent.horizontalCenter;y:entry.rank>0?-47:-29;text:"!";color:"#ffd16b";font.pixelSize:22;visible:entry.windup} Text {anchors.horizontalCenter:parent.horizontalCenter;y:entry.rank>0?-64:-42;text:entry.damage||"";color:"#ffe3a0";font.bold:true;font.pixelSize:19;visible:entry.hit&&entry.damage>0}}}
+ Rectangle {visible:entry.hp>0 && !entry.boss && !(entry.rank>0);anchors.horizontalCenter:parent.horizontalCenter;y:-6;width:55;height:5;color:"#2a1c20";Rectangle {width:parent.width*Bounds.larger(0,entry.hp/entry.maxHp);height:parent.height;color:"#ae343b"}} Text {anchors.horizontalCenter:parent.horizontalCenter;y:entry.rank>0?-47:-29;text:"!";color:"#ffd16b";font.pixelSize:22;visible:entry.windup} Text {anchors.horizontalCenter:parent.horizontalCenter;y:entry.rank>0?-64:-42;text:entry.damage||"";color:"#ffe3a0";font.bold:true;font.pixelSize:19;visible:entry.hit&&entry.damage>0}}}
 
  SurfacePatch {
 
      sceneWindow: win
     drawPatch: win.detailedLighting && s.level===4 && (royalWarning.casting || (s.bossEffect||0)>0) && royalWarning.visible
     worldX: ((s.bossLeft||0)+(s.bossRight||0))/2; footY: 500
-    radius: Bounds.max(32,Bounds.min(260,((s.bossRight||0)-(s.bossLeft||0))/2))
+    radius: Bounds.larger(32,Bounds.smaller(260,((s.bossRight||0)-(s.bossLeft||0))/2))
     strength: royalWarning.casting ? .25+.42*royalWarning.progress : .80*(1-royalWarning.progress)
     tone: s.bossAttack===2 || s.bossAttack===3 ? "violet" : "blood"
  }
@@ -1462,7 +1462,7 @@ ApplicationWindow {
     property var king: royalWarning.king
     property bool charging: s.level===4 && s.bossAttack===6 && king!==null && king.hp>0 && king.windup
     property bool transforming: s.level===4 && king!==null && king.hp>0 && (s.bossTransition||0)>0
-    property real phaseProgress: Bounds.max(0,Bounds.min(1,1-(s.bossTransition||0)/1.1))
+    property real phaseProgress: Bounds.larger(0,Bounds.smaller(1,1-(s.bossTransition||0)/1.1))
     x: king!==null?king.x-s.camera:0; y: 500; width:1; height:1; z:3
     visible: charging || transforming
     Image {
@@ -1498,12 +1498,12 @@ ApplicationWindow {
     id: royalWarning
     property var king: { for(var i=0;i<(s.enemies||[]).length;++i) if(s.enemies[i].boss) return s.enemies[i]; return null }
     property bool casting: king!==null && !!king.windup
-    property real progress: casting ? Bounds.max(0,Bounds.min(1,s.bossCast||0)) : Bounds.max(0,Bounds.min(1,1-(s.bossEffect||0)/0.42))
+    property real progress: casting ? Bounds.larger(0,Bounds.smaller(1,s.bossCast||0)) : Bounds.larger(0,Bounds.smaller(1,1-(s.bossEffect||0)/0.42))
     property bool summon: s.bossAttack===3
     property bool blades: s.bossAttack===6
     property color warningColor: s.bossAttack===2 ? "#d477ec" : s.bossAttack===4 ? "#ff785b" : summon ? "#90b3e6" : "#f2b16b"
     visible: s.level===4 && king!==null && king.hp>0 && (casting || (s.bossEffect||0)>0)
-    x: (s.bossLeft||0)-s.camera; y: 500; width: Bounds.max(0,(s.bossRight||0)-(s.bossLeft||0)); height: 1
+    x: (s.bossLeft||0)-s.camera; y: 500; width: Bounds.larger(0,(s.bossRight||0)-(s.bossLeft||0)); height: 1
     z: 2
     Image {
         visible: !royalWarning.summon && !royalWarning.blades
@@ -1536,7 +1536,7 @@ ApplicationWindow {
  Item {
     visible: s.level===4 && royalWarning.king!==null && royalWarning.king.hp<=0 && (royalWarning.king.death||0)>0
     x:0; y:100; width:1000; height:50; z:4
-    Text { anchors.centerIn:parent; text:win.translate("THE CROWN HAS FALLEN"); color:"#e6c28e"; font.family:"Georgia"; font.pixelSize:27; opacity:Bounds.min(1,(royalWarning.king?royalWarning.king.death:0)*2) }
+    Text { anchors.centerIn:parent; text:win.translate("THE CROWN HAS FALLEN"); color:"#e6c28e"; font.family:"Georgia"; font.pixelSize:27; opacity:Bounds.smaller(1,(royalWarning.king?royalWarning.king.death:0)*2) }
  }
  Item {
     visible: s.level===4 && (s.bossTransition||0)>0
@@ -1567,7 +1567,7 @@ ApplicationWindow {
         x: hero.x - (s.right ? 1 : -1) * (index + 1) * 19
         y: hero.y; width: hero.width; height: hero.height
         assetRoot: win.equippedHeroArt()
-        spritePose: hero.pose; spriteFrame: Bounds.max(0,hero.frame-index-1); mirror: hero.mirror
+        spritePose: hero.pose; spriteFrame: Bounds.larger(0,hero.frame-index-1); mirror: hero.mirror
         opacity: (0.28 - index * 0.055) * (1 - 0.5 * s.airDashProgress)
     }
  }
@@ -1624,13 +1624,13 @@ ApplicationWindow {
     spritePose: pose; spriteFrame: frame
     visible: s.session
     x: s.px-s.camera-width/2 + (s.attackRight ? pierceShift : -pierceShift); y: s.feet-height+(s.grounded?2:0); width:142; height:108
-    property real launcherProgress: Bounds.max(0, Bounds.min(1, s.attackProgress || 0))
-    property real pierceProgress: Bounds.max(0, Bounds.min(1, s.attackProgress || 0))
+    property real launcherProgress: Bounds.larger(0, Bounds.smaller(1, s.attackProgress || 0))
+    property real pierceProgress: Bounds.larger(0, Bounds.smaller(1, s.attackProgress || 0))
     property real crescentProgress: pierceProgress
     property real pierceShift: s.alive && s.attacking && s.skill === 2 ? (pierceProgress < 0.46 ? -3*Math.sin(Math.PI*pierceProgress/0.46) : 5*Math.sin(Math.PI*(pierceProgress-0.46)/0.54)) : 0
     property string pose: !s.alive ? "down" : (s.dodging || s.airDash) ? "roll" : s.attacking ? (s.spin ? "spin" : s.skill===2 ? "pierce" : s.skill===3 ? "launcher" : s.skill===1 ? "crescent" : s.skill===4 ? "counter" : s.attackAirborne ? "airslash" : s.combo===2 ? "slash2" : s.combo===3 ? "slash3" : "attack") : s.parrying ? "parry" : (s.hurtAnim||0)>0 ? "hurt" : !s.grounded ? "jump" : s.moving ? "run" : (s.landAnim||0)>0 ? "land" : (s.restAnim||0)>0 ? "rest" : (s.healAnim||0)>0 ? "heal" : "idle"
     property real poseStart: 0
-    property real poseAge: Bounds.max(0,win.animTime-poseStart)
+    property real poseAge: Bounds.larger(0,win.animTime-poseStart)
     property string lastPose: "idle"
     property int lastFrame: 0
     property bool lastMirror: false
@@ -1659,28 +1659,28 @@ ApplicationWindow {
         spritePose:hero.outgoingPose; spriteFrame:hero.outgoingFrame; mirror:hero.outgoingMirror
     }
     property int frame: {
-        if (pose === "down") return Bounds.min(7,Math.floor(poseAge*12))
-        if (pose === "roll") return Bounds.min(7,Math.floor(Bounds.max(0,Bounds.min(1,(s.airDash ? s.airDashProgress : s.dodgeProgress)||0))*8))
-        if (pose === "parry") return Bounds.min(7,Math.floor(Bounds.max(0,Bounds.min(1,s.parryProgress||0))*8))
+        if (pose === "down") return Bounds.smaller(7,Math.floor(poseAge*12))
+        if (pose === "roll") return Bounds.smaller(7,Math.floor(Bounds.larger(0,Bounds.smaller(1,(s.airDash ? s.airDashProgress : s.dodgeProgress)||0))*8))
+        if (pose === "parry") return Bounds.smaller(7,Math.floor(Bounds.larger(0,Bounds.smaller(1,s.parryProgress||0))*8))
         if (s.attacking) {
-            var p = Bounds.max(0,Bounds.min(1,s.attackProgress||0))
-            return p < .46 ? Bounds.min(3,Math.floor(p/.46*4)) : Bounds.min(7,4+Math.floor((p-.46)/.54*4))
+            var p = Bounds.larger(0,Bounds.smaller(1,s.attackProgress||0))
+            return p < .46 ? Bounds.smaller(3,Math.floor(p/.46*4)) : Bounds.smaller(7,4+Math.floor((p-.46)/.54*4))
         }
         if (pose === "run") return Math.floor(poseAge*24)%12
         if (pose === "idle") return Math.floor(poseAge*8/2.6)%8
-        if (pose === "jump") return Bounds.max(0,Bounds.min(7,Math.floor(((s.verticalSpeed||0)+520)/1040*8)))
-        if (pose === "hurt") return Bounds.max(0,Bounds.min(7,Math.floor((1-(s.hurtAnim||0)/.24)*8)))
-        if (pose === "land") return Bounds.max(0,Bounds.min(7,Math.floor((1-(s.landAnim||0)/.18)*8)))
-        if (pose === "heal") return Bounds.max(0,Bounds.min(7,Math.floor((1-(s.healAnim||0)/.65)*8)))
-        if (pose === "rest") return Bounds.max(0,Bounds.min(7,Math.floor((1-(s.restAnim||0)/.85)*8)))
+        if (pose === "jump") return Bounds.larger(0,Bounds.smaller(7,Math.floor(((s.verticalSpeed||0)+520)/1040*8)))
+        if (pose === "hurt") return Bounds.larger(0,Bounds.smaller(7,Math.floor((1-(s.hurtAnim||0)/.24)*8)))
+        if (pose === "land") return Bounds.larger(0,Bounds.smaller(7,Math.floor((1-(s.landAnim||0)/.18)*8)))
+        if (pose === "heal") return Bounds.larger(0,Bounds.smaller(7,Math.floor((1-(s.healAnim||0)/.65)*8)))
+        if (pose === "rest") return Bounds.larger(0,Bounds.smaller(7,Math.floor((1-(s.restAnim||0)/.85)*8)))
         return 0
     }
-    property real landWeight: (pose === "land" || pose === "run") ? Math.sin(Math.PI*Bounds.max(0,Bounds.min(1,(s.landAnim||0)/.18))) : 0
-    property real restWeight: pose === "rest" ? Bounds.min(1,(s.restAnim||0)*8,(.85-(s.restAnim||0))*8) : 0
-    property real healWeight: pose === "heal" ? Math.sin(Math.PI*Bounds.max(0,Bounds.min(1,(s.healAnim||0)/.65))) : 0
-    property real turnWeight: Math.sin(Math.PI*Bounds.max(0,Bounds.min(1,(s.turnAnim||0)/.11)))
+    property real landWeight: (pose === "land" || pose === "run") ? Math.sin(Math.PI*Bounds.larger(0,Bounds.smaller(1,(s.landAnim||0)/.18))) : 0
+    property real restWeight: pose === "rest" ? Bounds.smaller(1,(s.restAnim||0)*8,(.85-(s.restAnim||0))*8) : 0
+    property real healWeight: pose === "heal" ? Math.sin(Math.PI*Bounds.larger(0,Bounds.smaller(1,(s.healAnim||0)/.65))) : 0
+    property real turnWeight: Math.sin(Math.PI*Bounds.larger(0,Bounds.smaller(1,(s.turnAnim||0)/.11)))
     transformOrigin: Item.Bottom
-    rotation: pose === "crescent" ? (s.attackRight ? 1 : -1) * (crescentProgress < 0.46 ? -5*Math.sin(Math.PI*crescentProgress/0.46) : 5*Math.sin(Math.PI*(crescentProgress-0.46)/0.54)) : pose === "hurt" ? (s.right?-1:1)*9*Bounds.min(1,(s.hurtAnim||0)/.24) : pose === "heal" ? (s.right?-1:1)*3*healWeight : 0
+    rotation: pose === "crescent" ? (s.attackRight ? 1 : -1) * (crescentProgress < 0.46 ? -5*Math.sin(Math.PI*crescentProgress/0.46) : 5*Math.sin(Math.PI*(crescentProgress-0.46)/0.54)) : pose === "hurt" ? (s.right?-1:1)*9*Bounds.smaller(1,(s.hurtAnim||0)/.24) : pose === "heal" ? (s.right?-1:1)*3*healWeight : 0
     opacity: 1
 
     transform: Scale {
@@ -1696,13 +1696,13 @@ ApplicationWindow {
  Image {
     visible: win.combatFx && s.alive && (s.hurtAnim||0)>0
     x: s.px-s.camera-55; y: s.feet-106; width:110; height:110
-    source:win.fxBase+"crimson.png"; opacity:0.36*Bounds.max(0,(s.hurtAnim||0)/.24)
+    source:win.fxBase+"crimson.png"; opacity:0.36*Bounds.larger(0,(s.hurtAnim||0)/.24)
  }
  Item {
     id: landing
     visible: win.combatFx && s.alive && s.grounded && (s.landAnim||0)>0
     x:s.px-s.camera; y:s.feet
-    property real p: 1-Bounds.min(1,(s.landAnim||0)/.18)
+    property real p: 1-Bounds.smaller(1,(s.landAnim||0)/.18)
     Repeater {
         model: landing.visible ? (win.highEffects?6:win.reducedEffects?0:3) : 0
         delegate: Rectangle {
@@ -1722,7 +1722,7 @@ ApplicationWindow {
         model: healing.visible && s.effects ? 6 : 0
         delegate: Rectangle {
             required property int index
-            property real p: 1-Bounds.min(1,(s.healAnim||0)/.65)
+            property real p: 1-Bounds.smaller(1,(s.healAnim||0)/.65)
             width:3; height:3; radius:2; color:"#bfe7a1"
             x:Math.sin(index*2.4+p*3)*24; y:35-p*60-index*3
             opacity: Math.sin(Math.PI*p)*.8
@@ -1743,8 +1743,8 @@ ApplicationWindow {
     property bool ready: !!s.counterReady
     property real began: -10
     onReadyChanged: { if (ready && win.gameplayActive) began = win.animTime }
-    property real age: began>=0 ? Bounds.min(0.32,Bounds.max(0,win.animTime-began)) : 0.32
-    property int effectFrame: visible ? Bounds.min(7,Math.floor(age/0.32*8)) : 0
+    property real age: began>=0 ? Bounds.smaller(0.32,Bounds.larger(0,win.animTime-began)) : 0.32
+    property int effectFrame: visible ? Bounds.smaller(7,Math.floor(age/0.32*8)) : 0
     visible: win.gameplayActive && s.alive && age < 0.32
     x: s.px-s.camera-width/2; y:s.feet-113
     width: 130; height: 125
@@ -1759,9 +1759,9 @@ ApplicationWindow {
  Item {
     id: pierceFx
     visible: win.gameplayActive && s.alive && s.attacking && s.skill === 2
-    property real p: visible ? Bounds.max(0, Bounds.min(1,s.attackProgress||0)) : 0
+    property real p: visible ? Bounds.larger(0, Bounds.smaller(1,s.attackProgress||0)) : 0
     property bool faceRight: s.attackRight
-    property int effectFrame: p < 0.46 ? Bounds.min(4,Math.floor(p/0.46*5)) : Bounds.min(11,5+Math.floor((p-0.46)/0.54*7))
+    property int effectFrame: p < 0.46 ? Bounds.smaller(4,Math.floor(p/0.46*5)) : Bounds.smaller(11,5+Math.floor((p-0.46)/0.54*7))
     width:190; height:90
     x:s.px-s.camera+(faceRight?0:-width); y:s.feet-88
     FxAtlas {
@@ -1776,9 +1776,9 @@ ApplicationWindow {
  Item {
     id: crescentFx
     visible: win.gameplayActive && s.alive && s.attacking && s.skill === 1
-    property real p: visible ? Bounds.max(0,Bounds.min(1,s.attackProgress||0)) : 0
+    property real p: visible ? Bounds.larger(0,Bounds.smaller(1,s.attackProgress||0)) : 0
     property bool faceRight: s.attackRight
-    property int effectFrame: p < 0.46 ? Bounds.min(6,Math.floor(p/0.46*7)) : Bounds.min(15,7+Math.floor((p-0.46)/0.54*9))
+    property int effectFrame: p < 0.46 ? Bounds.smaller(6,Math.floor(p/0.46*7)) : Bounds.smaller(15,7+Math.floor((p-0.46)/0.54*9))
     width:150; height:144
     x:s.px-s.camera+(faceRight?0:-width); y:s.feet-height
     FxAtlas {
@@ -1792,9 +1792,9 @@ ApplicationWindow {
  Item {
     id: counterFx
     visible: win.gameplayActive && s.alive && s.attacking && s.skill === 4
-    property real p: visible ? Bounds.max(0,Bounds.min(1,s.attackProgress||0)) : 0
+    property real p: visible ? Bounds.larger(0,Bounds.smaller(1,s.attackProgress||0)) : 0
     property bool faceRight: s.attackRight
-    property int effectFrame: p < 0.46 ? Bounds.min(3,Math.floor(p/0.46*4)) : Bounds.min(9,4+Math.floor((p-0.46)/0.54*6))
+    property int effectFrame: p < 0.46 ? Bounds.smaller(3,Math.floor(p/0.46*4)) : Bounds.smaller(9,4+Math.floor((p-0.46)/0.54*6))
     width:150; height:132
     x:s.px-s.camera+(faceRight?0:-width); y:s.feet-height
     FxAtlas {
@@ -1808,15 +1808,15 @@ ApplicationWindow {
  Item {
     id: basicFx
     visible: win.combatFx && s.alive && s.attacking && !s.spin && s.skill === 0
-    property real p: visible ? Bounds.max(0,Bounds.min(1,s.attackProgress||0)) : 0
+    property real p: visible ? Bounds.larger(0,Bounds.smaller(1,s.attackProgress||0)) : 0
     property bool faceRight: s.attackRight
     width:134; height:110
     x:s.px-s.camera+(faceRight ? -12 : 12-width); y:s.feet-112
-    opacity: p < 0.18 ? 0 : p < 0.46 ? (p-0.18)/0.28 : Bounds.max(0,(1-p)/0.54)
+    opacity: p < 0.18 ? 0 : p < 0.46 ? (p-0.18)/0.28 : Bounds.larger(0,(1-p)/0.54)
     FxAtlas {
         anchors.fill:parent
         art:win.fxAtlas("weapons"); rows:5
-        frameIndex:4*(s.weaponId===1?1:s.weaponId===10?2:s.weaponId===13?3:s.weaponId===7?4:0)+Bounds.min(3,Math.floor(basicFx.p*4))
+        frameIndex:4*(s.weaponId===1?1:s.weaponId===10?2:s.weaponId===13?3:s.weaponId===7?4:0)+Bounds.smaller(3,Math.floor(basicFx.p*4))
         mirror:!basicFx.faceRight
         rotation:s.combo===3?(basicFx.faceRight?45:-45):0
     }
@@ -1826,7 +1826,7 @@ ApplicationWindow {
  Item {
     id: launchFx
     visible: win.gameplayActive && s.alive && s.attacking && s.skill === 3
-    property real p: visible ? Bounds.max(0, Bounds.min(1, s.attackProgress || 0)) : 0
+    property real p: visible ? Bounds.larger(0, Bounds.smaller(1, s.attackProgress || 0)) : 0
     property bool faceRight: s.attackRight
     width: 100; height: 128
     x: s.px-s.camera+(faceRight ? -8 : 8-width)
@@ -1835,11 +1835,11 @@ ApplicationWindow {
         anchors.fill: parent
         art:win.base+"performance156/launcher.png"; columns:2; rows:1; frameIndex:launchFx.p<.46?0:1
         mirror: !launchFx.faceRight
-        opacity: (s.effects ? 1 : 0.55) * (launchFx.p < 0.46 ? 0.25+0.75*launchFx.p/0.46 : Bounds.max(0,(1-launchFx.p)/0.54))
+        opacity: (s.effects ? 1 : 0.55) * (launchFx.p < 0.46 ? 0.25+0.75*launchFx.p/0.46 : Bounds.larger(0,(1-launchFx.p)/0.54))
         transform: Scale {
             origin.x: launchFx.width/2; origin.y: launchFx.height
-            xScale: 0.85+0.15*Bounds.min(1, launchFx.p/0.46)
-            yScale: 0.48+0.52*Bounds.min(1, launchFx.p/0.46)
+            xScale: 0.85+0.15*Bounds.smaller(1, launchFx.p/0.46)
+            yScale: 0.48+0.52*Bounds.smaller(1, launchFx.p/0.46)
         }
     }
  }
@@ -1848,7 +1848,7 @@ ApplicationWindow {
  Item {
     id: spinFx
     visible: win.gameplayActive && s.alive && s.attacking && s.spin
-    property real p: visible ? Bounds.max(0,Bounds.min(1,s.attackProgress||0)) : 0
+    property real p: visible ? Bounds.larger(0,Bounds.smaller(1,s.attackProgress||0)) : 0
     property real radius: s.spinRadius || 125
     width: radius*2; height:110
     x:s.px-s.camera-radius; y:s.feet-100
@@ -1861,12 +1861,12 @@ ApplicationWindow {
     }
     FxAtlas {
         anchors.fill: parent
-        art:win.base+"performance156/spin.png"; rows:1; frameIndex:Bounds.max(0,Bounds.min(3,Math.floor(spinFx.p*4)))
-        opacity: (s.effects ? 1 : 0.65) * (spinFx.p < 0.30 ? spinFx.p/0.30 : spinFx.p < 0.68 ? 1 : Bounds.max(0,(1-spinFx.p)/0.32))
+        art:win.base+"performance156/spin.png"; rows:1; frameIndex:Bounds.larger(0,Bounds.smaller(3,Math.floor(spinFx.p*4)))
+        opacity: (s.effects ? 1 : 0.65) * (spinFx.p < 0.30 ? spinFx.p/0.30 : spinFx.p < 0.68 ? 1 : Bounds.larger(0,(1-spinFx.p)/0.32))
         transform: Scale {
             origin.x: spinFx.width/2; origin.y: spinFx.height/2
-            xScale: 0.80+0.20*Bounds.min(1,spinFx.p/0.46)
-            yScale: 0.90+0.10*Bounds.min(1,spinFx.p/0.46)
+            xScale: 0.80+0.20*Bounds.smaller(1,spinFx.p/0.46)
+            yScale: 0.90+0.10*Bounds.smaller(1,spinFx.p/0.46)
         }
     }
  }
@@ -1948,7 +1948,7 @@ ApplicationWindow {
     readonly property real above: target ? (target.feet || 500) - (win.s.cameraY || 0) - 128 : 0
     // High platforms can be behind the corner panels. Use the gap between them.
     x: !target ? 0 : above < 170 ? (stage.width-width)/2
-        : Math.round(Bounds.max(8, Bounds.min(stage.width-width-8, target.x-win.s.camera-width/2)))
+        : Math.round(Bounds.larger(8, Bounds.smaller(stage.width-width-8, target.x-win.s.camera-width/2)))
     y: above < 170 ? 96 : Math.round(above)
     Text {
         id: promptText
@@ -1968,8 +1968,8 @@ ApplicationWindow {
     Image { x: 13; y: 13; width: 62; height: 62; source: win.artBase+"ui/portrait.png"; fillMode: Image.PreserveAspectFit }
     Rectangle { x: 11; y: 11; width: 66; height: 66; color: "transparent"; border.color: "#b48c5b"; radius: 3 }
     Text { x: 88; y: 10; text: win.translate("ASSASSIN  /  LV. ") + (s.heroLevel||1); font.family: "Georgia"; font.pixelSize: 15; color: "#e8cda5" }
-    Meter { x: 88; y: 31; width: 223; height: 17; fraction: (s.hp||0)/Bounds.max(1,s.maxHp||1); legend: (s.hp||0)+" / "+(s.maxHp||0)+win.translate(" HP") }
-    Meter { x: 88; y: 54; width: 223; height: 12; fraction: (s.stamina||0)/Bounds.max(1,s.maxStamina||1); legend: (s.stamina||0)+win.translate(" ST"); topColor: "#a7cd87"; bottomColor: "#38644c" }
+    Meter { x: 88; y: 31; width: 223; height: 17; fraction: (s.hp||0)/Bounds.larger(1,s.maxHp||1); legend: (s.hp||0)+" / "+(s.maxHp||0)+win.translate(" HP") }
+    Meter { x: 88; y: 54; width: 223; height: 12; fraction: (s.stamina||0)/Bounds.larger(1,s.maxStamina||1); legend: (s.stamina||0)+win.translate(" ST"); topColor: "#a7cd87"; bottomColor: "#38644c" }
     Meter { x: 88; y: 76; width: 223; height: 8; fraction: ((s.xp||0)%100)/100; topColor: "#e9c57c"; bottomColor: "#886139" }
     Text { x: 88; y: 91; text: win.translate("XP ")+((s.xp||0)%100)+win.translate("/100   •   L  Skills: ")+(s.skillPoints||0); color: "#cbb58e"; font.pixelSize: 11 }
     Row { x: 17; y: 91; spacing: 8
@@ -1982,7 +1982,7 @@ ApplicationWindow {
     Text { x: 14; y: 10; text: win.translate("CHAPTER 0")+(s.level||1)+"  /  04"; color: "#b79a77"; font.pixelSize: 10; font.letterSpacing: 1 }
     Text { x: 14; y: 26; width: 234; elide: Text.ElideRight; text: win.regionTitles[s.level||1]; color: "#f0d3a4"; font.family: "Georgia"; font.pixelSize: 16 }
     Text { x: 14; y: 51; text: s.level===4?win.translate("Defeat the Fallen King"):s.remaining>0?win.translate("Enemies remaining: ")+s.remaining:win.translate("Reach the right edge"); color: "#ddc8b3"; font.pixelSize: 13 }
-    Meter { x: 14; y: 76; width: 234; height: 6; fraction: (s.px||0)/Bounds.max(1,s.worldWidth||1); topColor: "#c9a771"; bottomColor: "#89603c" }
+    Meter { x: 14; y: 76; width: 234; height: 6; fraction: (s.px||0)/Bounds.larger(1,s.worldWidth||1); topColor: "#c9a771"; bottomColor: "#89603c" }
     Text { x: 14; y: 88; text: win.translate("Secrets ")+(s.secretsFound||0)+"/"+(s.secretsTotal||0); color: "#bda991"; font.pixelSize: 11 }
     Text { anchors.right: parent.right; anchors.rightMargin: 14; y: 88; visible: s.fpsCounter; text: win.fps+" FPS"; color: "#a0d4a1"; font.pixelSize: 11 }
  }
@@ -2016,7 +2016,7 @@ ApplicationWindow {
                 readonly property var costs: [10,25,30,40,25,15,0]
                 readonly property var names: [win.translate("Basic combo"), win.translate("Spin"), win.translate("Crescent Slash"), win.translate("Phantom Pierce"), win.translate("Launcher"), win.translate("Parry"), win.translate("Heal")]
                 readonly property color accent: ["#b8a8c7","#c9859c","#ffa34e","#a384f4","#e66076","#89d8ff","#a5ba8c"][index]
-                readonly property real wait: index===5?Bounds.max(s.cooldown||0,s.parryCooldown||0):index===6?0:(s.cooldown||0)
+                readonly property real wait: index===5?Bounds.larger(s.cooldown||0,s.parryCooldown||0):index===6?0:(s.cooldown||0)
                 readonly property bool ready: index===6?true:(s.stamina||0)>=costs[index] && wait<=0 && !s.dodging && !s.airDash && (index!==4||s.grounded) && (index===5||!s.parrying)
                 width: 42; height: 20; radius: 2
                 color: index===6?"#29262b":ready?"#302733":"#1c1922"
@@ -2041,7 +2041,7 @@ ApplicationWindow {
     Text { anchors.horizontalCenter:parent.horizontalCenter; y:0; text: win.translate("THE FALLEN KING  ·  ")+(s.bossPhase===2?win.translate("II — ABYSS UNBOUND"):win.translate("I — THE BROKEN CROWN")); color: s.bossPhase===2?"#ff9a9d":"#e8c99c"; font.family:"Georgia"; font.pixelSize:16; style:Text.Outline; styleColor:"#24151d" }
     Rectangle {
         x: 36; y: 27; width: 548; height: 13; color: "#2b161c"; clip:true
-        property real ratio: bossHud.king ? Bounds.max(0,Bounds.min(1,bossHud.king.hp/Bounds.max(1,bossHud.king.maxHp))) : 0
+        property real ratio: bossHud.king ? Bounds.larger(0,Bounds.smaller(1,bossHud.king.hp/Bounds.larger(1,bossHud.king.maxHp))) : 0
         Rectangle {height:parent.height; width:parent.width*parent.ratio; color:"#774139"; Behavior on width {NumberAnimation {duration:450}}}
         Rectangle {height:parent.height; width:parent.width*parent.ratio; gradient:Gradient {GradientStop {position:0;color:s.bossPhase===2?"#ff657b":"#d75b49"} GradientStop {position:1;color:"#74172b"}} Behavior on width {NumberAnimation {duration:100}}}
         Rectangle {x: parent.width*0.4; width: 2; height:parent.height; color:"#e8c28a"}
@@ -2344,19 +2344,19 @@ ApplicationWindow {
     property int sceneId: s.scene || 0
     property real time: 0
     property real duration: sceneId === 5 ? 40 : sceneId === 1 ? 24 : 18
-    property real shotPhase: endingScene ? endingPhase : Bounds.min(1, progress*3-beat)
+    property real shotPhase: endingScene ? endingPhase : Bounds.smaller(1, progress*3-beat)
     property real shotEase: shotPhase*shotPhase*(3-2*shotPhase)
     property int cueBeat: endingScene ? endingBeat : beat
     property int playedBeat: -1
     property var chapterNames: ["", win.translate("PROLOGUE / THE GREAT FALL"), win.translate("CHAPTER II / SUNKEN CATHEDRAL"), win.translate("CHAPTER III / BLOODTHORN FOREST"), win.translate("CHAPTER IV / CITADEL OF THE FALLEN"), win.translate("EPILOGUE / NEW KING")]
     property var speakers: [[], [win.translate("NARRATOR"),win.translate("NARRATOR"),win.translate("ASSASSIN")], [win.translate("NARRATOR"),win.translate("LAST PRAYER"),win.translate("ASSASSIN")], [win.translate("NARRATOR"),win.translate("MEMORY"),win.translate("ASSASSIN")], [win.translate("NARRATOR"),"FALLEN KING",win.translate("ASSASSIN")], [], [win.translate("ROYAL ORDERS"),win.translate("ROYAL ORDERS"),win.translate("ROYAL ORDERS")], [win.translate("A MONK'S PRAYER"),win.translate("A MONK'S PRAYER"),win.translate("A MONK'S PRAYER")], [win.translate("TORN JOURNAL"),win.translate("TORN JOURNAL"),win.translate("TORN JOURNAL")], ["FALLEN KING","FALLEN KING","FALLEN KING"]]
     property string speaker: endingScene ? ([win.translate("NARRATOR"),win.translate("NARRATOR"),win.translate("ASSASSIN"),win.translate("NARRATOR"),win.translate("EPILOGUE")][endingBeat]) : (speakers[sceneId]?.[beat] || "")
-    property real progress: Bounds.min(1, time / duration)
-    property int beat: Bounds.min(2, Math.floor(progress*3))
+    property real progress: Bounds.smaller(1, time / duration)
+    property int beat: Bounds.smaller(2, Math.floor(progress*3))
     property bool ritual: sceneId === 1 && beat < 2
     property bool endingScene: sceneId === 5
-    property int endingBeat: Bounds.min(4, Math.floor(time / 8))
-    property real endingPhase: Bounds.max(0, Bounds.min(1, (time-endingBeat*8)/8))
+    property int endingBeat: Bounds.smaller(4, Math.floor(time / 8))
+    property real endingPhase: Bounds.larger(0, Bounds.smaller(1, (time-endingBeat*8)/8))
     property var endingTitles: [win.translate("I — THE FALLEN KING"), win.translate("II — THE LAST TRUTH"), win.translate("III — THE PRICE"), win.translate("IV — THE NEW KING"), win.translate("V — EPILOGUE")]
     property var endingLines: [
         win.translate("The king falls. Beneath the throne, the prison of the Abyss begins to break."),
@@ -2391,7 +2391,7 @@ ApplicationWindow {
     FrameAnimation {
         running: cinematic.visible && win.active && !s.traveling
         onTriggered: {
-            cinematic.time += Bounds.min(0.10, Bounds.max(0,frameTime))
+            cinematic.time += Bounds.smaller(0.10, Bounds.larger(0,frameTime))
             if (cinematic.cueBeat !== cinematic.playedBeat) {
                 cinematic.playedBeat = cinematic.cueBeat
                 game.SceneCue(cinematic.sceneId, cinematic.cueBeat)
@@ -2472,8 +2472,8 @@ ApplicationWindow {
         visible: !cinematic.vista && (cinematic.ritual || cinematic.endingScene || cinematic.sceneId === 4 || cinematic.flashback || cinematic.sceneId === 9)
         x: cinematic.endingScene ? 540 : 555
         y: 255; width: 245; height: 245
-        source: win.enemyArt + "king/" + (cinematic.endingScene ? "death"+Bounds.min(2,Math.floor(cinematic.time*1.5)) : "idle"+(Math.floor(cinematic.time*4)%4)) + ".png"
-        opacity: cinematic.endingScene ? Bounds.max(0,1-cinematic.time/8) : 1
+        source: win.enemyArt + "king/" + (cinematic.endingScene ? "death"+Bounds.smaller(2,Math.floor(cinematic.time*1.5)) : "idle"+(Math.floor(cinematic.time*4)%4)) + ".png"
+        opacity: cinematic.endingScene ? Bounds.larger(0,1-cinematic.time/8) : 1
         fillMode: Image.PreserveAspectFit
         mirror: true; smooth: true
     }
@@ -2488,7 +2488,7 @@ ApplicationWindow {
         }
         visible: cinematic.ritual || cinematic.flashback || cinematic.endingScene || (cinematic.sceneId === 8 && !cinematic.vista)
         property bool broken: cinematic.ritual && cinematic.beat===1 || cinematic.flashback || cinematic.sceneId === 8
-        property real bind: cinematic.endingScene ? Bounds.max(0,Bounds.min(1,(cinematic.time-16)/13)) : 0
+        property real bind: cinematic.endingScene ? Bounds.larger(0,Bounds.smaller(1,(cinematic.time-16)/13)) : 0
         property color energy: broken || (cinematic.endingScene && bind < 0.7) ? "#e64258" : "#e6c58b"
         Repeater {
             model: 3
@@ -2529,7 +2529,7 @@ ApplicationWindow {
         visible: !cinematic.vista && (cinematic.sceneId === 2 || cinematic.sceneId === 7)
         x: 585; y: 274; width: 220; height: 231
         source: win.base+"enemy_frames/faceless_monk/idle"+(Math.floor(cinematic.time*4)%8)+".png"
-        opacity: cinematic.sceneId === 2 ? Bounds.min(1,1.6-cinematic.progress*1.25) : 0.98
+        opacity: cinematic.sceneId === 2 ? Bounds.smaller(1,1.6-cinematic.progress*1.25) : 0.98
         fillMode: Image.PreserveAspectFit; smooth: true
     }
     Image {
@@ -2543,7 +2543,7 @@ ApplicationWindow {
         id: sceneHero
         visible: !cinematic.ritual && !cinematic.vista
         property bool walking: cinematic.endingScene ? cinematic.time >= 10 && cinematic.time < 18 : cinematic.sceneId === 4 ? cinematic.time < 6 : cinematic.time > 1 && cinematic.time < 5 && cinematic.sceneId !== 1
-        property real travel: cinematic.endingScene ? Bounds.max(0,Bounds.min(1,(cinematic.time-10)/8)) : Bounds.max(0,Bounds.min(1,(cinematic.time-1)/5))
+        property real travel: cinematic.endingScene ? Bounds.larger(0,Bounds.smaller(1,(cinematic.time-10)/8)) : Bounds.larger(0,Bounds.smaller(1,(cinematic.time-1)/5))
         property bool kneeling: (cinematic.endingScene && cinematic.time >= 18 && cinematic.time < 24) || cinematic.sceneId === 1 && cinematic.beat===2 && cinematic.shotPhase<0.4 || cinematic.flashback || cinematic.sceneId === 8
         x: cinematic.endingScene ? 175+travel*245 : 200+travel*115
         y: cinematic.endingScene ? 312-travel*22 : 312
@@ -2556,7 +2556,7 @@ ApplicationWindow {
     Item {
         visible: cinematic.endingScene && cinematic.time >= 20
         x: sceneHero.x+sceneHero.width/2-75; y: sceneHero.y-15; width:150; height:170
-        opacity: Bounds.max(0,Bounds.min(1,(cinematic.time-20)/4))
+        opacity: Bounds.larger(0,Bounds.smaller(1,(cinematic.time-20)/4))
         Repeater {
             model: 12
             delegate: Rectangle {
@@ -2567,24 +2567,24 @@ ApplicationWindow {
                 color: "#e85270"; opacity: 1-phase
             }
         }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; y: -12; text: "♛"; font.pixelSize: 38; color: "#e4c58b"; opacity: Bounds.max(0,Bounds.min(1,(cinematic.time-26)/3)) }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; y: -12; text: "♛"; font.pixelSize: 38; color: "#e4c58b"; opacity: Bounds.larger(0,Bounds.smaller(1,(cinematic.time-26)/3)) }
     }
     Rectangle {
         anchors.fill: parent; color: "#e94959"
-        opacity: cinematic.ritual && cinematic.beat===1 ? Bounds.max(0,1-Math.abs(cinematic.shotPhase-0.26)*8)*0.42 : 0
+        opacity: cinematic.ritual && cinematic.beat===1 ? Bounds.larger(0,1-Math.abs(cinematic.shotPhase-0.26)*8)*0.42 : 0
     }
 
     Rectangle {
         anchors.fill: parent; color: cinematic.time < 24 ? "#8e102e" : "#e6c58b"
         visible: cinematic.endingScene
-        opacity: 0.25 * Bounds.max(0, 1-Math.abs(cinematic.time-24)/1.5)
+        opacity: 0.25 * Bounds.larger(0, 1-Math.abs(cinematic.time-24)/1.5)
     }
     Rectangle {
         anchors.fill: parent; color: "#09070c"
         visible: cinematic.endingScene && cinematic.endingBeat === 4
-        opacity: Bounds.min(0.92, cinematic.endingPhase*2)
+        opacity: Bounds.smaller(0.92, cinematic.endingPhase*2)
     }
-    Rectangle { anchors.fill: parent; color: "#08060b"; opacity: 0.92*Bounds.max(0,1-cinematic.shotPhase*12,1-(1-cinematic.shotPhase)*12) }
+    Rectangle { anchors.fill: parent; color: "#08060b"; opacity: 0.92*Bounds.larger(0,1-cinematic.shotPhase*12,1-(1-cinematic.shotPhase)*12) }
     Rectangle { x:0; y:0; width:parent.width; height:66; color:"#09070c" }
     Rectangle { x:0; y:parent.height-118; width:parent.width; height:118; color:"#09070c" }
     Rectangle { x:24; y:65; width:952; height:1; color:"#745a41" }
@@ -2603,25 +2603,25 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter; y: 491
         text: win.translate(cinematic.speaker); color: cinematic.speaker==="FALLEN KING" ? "#db8078" : "#c6a474"
         font.family:"Georgia"; font.pixelSize:13; font.letterSpacing:2
-        opacity: Bounds.min(1, cinematic.shotPhase*9, (1-cinematic.shotPhase)*9)
+        opacity: Bounds.smaller(1, cinematic.shotPhase*9, (1-cinematic.shotPhase)*9)
     }
     Text {
         anchors.horizontalCenter: parent.horizontalCenter; y: 514; width: 820
         text: cinematic.endingScene ? cinematic.endingLines[cinematic.endingBeat] : cinematic.sceneId > 0 && cinematic.sceneId < cinematic.captions.length ? cinematic.captions[cinematic.sceneId][cinematic.beat] : ""
-        opacity: Bounds.min(1, cinematic.shotPhase*9, (1-cinematic.shotPhase)*9)
+        opacity: Bounds.smaller(1, cinematic.shotPhase*9, (1-cinematic.shotPhase)*9)
         color: "#f0dfc6"; font.pixelSize: 19; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
     }
     Text {
         anchors.horizontalCenter: parent.horizontalCenter; y: 262
         visible: cinematic.endingScene && cinematic.endingBeat === 4
         text: "MYSTHEAVEN"; font.family:"Georgia"; font.pixelSize: 48; color:"#e9cb91"
-        opacity: Bounds.min(1,cinematic.endingPhase*4)
+        opacity: Bounds.smaller(1,cinematic.endingPhase*4)
     }
     Text {
         anchors.horizontalCenter: parent.horizontalCenter; y: 325
         visible: cinematic.endingScene && cinematic.endingBeat === 4
         text: win.translate("N E W   K I N G"); font.family:"Georgia"; font.pixelSize: 22; color:"#c6a474"
-        opacity: Bounds.min(1,cinematic.endingPhase*4)
+        opacity: Bounds.smaller(1,cinematic.endingPhase*4)
     }
     Row {
         anchors.horizontalCenter: parent.horizontalCenter; y: 578; spacing: 5
@@ -2638,7 +2638,7 @@ ApplicationWindow {
     Text { x: 26; y: 575; text:win.translate("ESC  /  SKIP"); color:"#8c7c70"; font.pixelSize:10 }
     Rectangle {
         anchors.fill: parent; color: "#09070c"
-        opacity: Bounds.max(0,1-cinematic.time/1.1,1-(cinematic.duration-cinematic.time)/1.2)
+        opacity: Bounds.larger(0,1-cinematic.time/1.1,1-(cinematic.duration-cinematic.time)/1.2)
     }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: function(wheel) { wheel.accepted = true } }
     GoldButton {
@@ -2655,16 +2655,16 @@ ApplicationWindow {
     anchors.fill: parent; z: 10000
     visible: s.traveling === true
     property real t: s.travelTime || 0
-    property real progress: Bounds.max(0, Bounds.min(1, (t - 0.4) / 2.25))
+    property real progress: Bounds.larger(0, Bounds.smaller(1, (t - 0.4) / 2.25))
     property real pan: progress*progress*(3-2*progress)
-    property real fade: Bounds.max(0,Bounds.min(1,(t-0.4)/0.35,(3.0-t)/0.35))
+    property real fade: Bounds.larger(0,Bounds.smaller(1,(t-0.4)/0.35,(3.0-t)/0.35))
     property int destination: s.travelDestination || 1
     property var names: ["", win.translate("ASHEN OUTSKIRTS"), win.translate("SUNKEN CATHEDRAL"), win.translate("BLOODTHORN FOREST"), win.translate("CITADEL OF THE FALLEN")]
     property var arts: ["", "outskirts", "cathedral", "forest", "citadel"]
-    Rectangle { anchors.fill: parent; color: "black"; opacity: Bounds.max(0, Bounds.min(1, s.travelFade || 0)) }
+    Rectangle { anchors.fill: parent; color: "black"; opacity: Bounds.larger(0, Bounds.smaller(1, s.travelFade || 0)) }
     Item {
         width: 1000; height: 600; anchors.centerIn: parent
-        scale: Bounds.min(journey.width / width, journey.height / height)
+        scale: Bounds.smaller(journey.width / width, journey.height / height)
         clip: true
         opacity: journey.fade*journey.fade*(3-2*journey.fade)
         visible: opacity > 0

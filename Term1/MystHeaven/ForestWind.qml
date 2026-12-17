@@ -72,7 +72,7 @@ Item {
             Component.onCompleted: detach()
             onGenerationChanged: detach()
             readonly property real age: cycle % 1
-            readonly property real depth: (0.42+0.24*Math.cos(seed))*Bounds.min(1,age*4)
+            readonly property real depth: (0.42+0.24*Math.cos(seed))*Bounds.smaller(1,age*4)
             readonly property real startX: wind.horizon.x + originX + (wind.horizon.x-release.x)*depth
             visible: startX > -270 && startX < wind.width + 80
             readonly property real t: visible ? wind.seconds : 0
@@ -81,11 +81,11 @@ Item {
             width: 32
             height: 20
             x: startX - width / 2 + 3 * drift + age * (135 + 63 * Math.sin(seed * 3))
-               + Bounds.min(1, age * 6) * (19 * drift + 21 * Math.sin(flutter))
+               + Bounds.smaller(1, age * 6) * (19 * drift + 21 * Math.sin(flutter))
             y: wind.horizon.y + (wind.horizon.y-release.y)*depth + originY - height / 2 + age * (676 - originY)
                + 6 * Math.sin(2 * flutter)
             rotation: 26 + 54 * Math.cos(flutter) + 28 * drift + 180 * (index % 2)
-            opacity: Bounds.min(1, age * 18, (1 - age) * 6) * (0.82 + 0.16 * Math.cos(seed))
+            opacity: Bounds.smaller(1, age * 18, (1 - age) * 6) * (0.82 + 0.16 * Math.cos(seed))
             scale: 0.54 + 0.14 * Math.cos(seed)
             transform: Scale {
                 origin.x: leaf.width / 2

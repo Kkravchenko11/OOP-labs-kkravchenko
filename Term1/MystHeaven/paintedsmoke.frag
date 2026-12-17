@@ -1,5 +1,7 @@
 #version 440
 
+float smaller(float a, float b) { return a < b ? a : b; }
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -62,7 +64,7 @@ void main()
     mask *= smoothstep(0.14,0.24,painted.b)*(1.0-smoothstep(0.54,0.76,painted.r));
     // Retain the violet sky, backlit ash and the roof silhouette. A small
     // displacement keeps the painted contour alive without dragging beams.
-    vec2 offset = (curl + vec2(0.17*gust,0.13))*min(9.0,spread*0.21);
+    vec2 offset = (curl + vec2(0.17*gust,0.13))*smaller(9.0,spread*0.21);
     vec3 rolling = texture(source, uv + offset * pixelSize).rgb;
     vec3 smoke = painted + clamp(rolling-painted,vec3(-0.048),vec3(0.048));
     float depth = smoothstep(0.22,0.82,density);

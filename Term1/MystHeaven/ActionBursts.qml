@@ -38,12 +38,12 @@ Item {
             anchors.centerIn: parent
             width: 141; height: width
             source: visible ? fx.assets+"lighting145/halo_gold.png" : ""
-            opacity: Bounds.max(0,1-sparks.t*4.2)
+            opacity: Bounds.larger(0,1-sparks.t*4.2)
         }
         Rectangle {
             width: 23; height: 23; radius: 12
             anchors.centerIn: parent; color: "#fffcca"
-            scale: Bounds.max(0,1-sparks.t*10)
+            scale: Bounds.larger(0,1-sparks.t*10)
         }
         Repeater {
             model: sparks.visible ? 24 : 0
@@ -58,7 +58,7 @@ Item {
                 width: (15+index%10)*opacity; height: index%3 ? 2.1 : 3
                 radius: 1
                 color: index%3 ? "#ffca58" : "#fffde4"
-                opacity: Bounds.min(1,Bounds.max(0,1.55-t/(0.18+index%5*0.024)))
+                opacity: Bounds.smaller(1,Bounds.larger(0,1.55-t/(0.18+index%5*0.024)))
             }
         }
     }
@@ -72,13 +72,13 @@ Item {
             delegate: Canvas {
                 id: blade
                 required property int index
-                readonly property real t: Bounds.max(0,leaves.t-index%4*0.032)
+                readonly property real t: Bounds.larger(0,leaves.t-index%4*0.032)
                 readonly property real a: index*2.4
                 width: 30; height: 16
                 scale: 0.34+index%5*0.062
                 x: -15+fx.travel*(index%4*15+(Math.cos(a)*146-48)*t+12*Math.sin(8*t+a))
                 y: -8-(95+index%6*34)*t+310*t*t
-                opacity: Bounds.min(1,t*32,Bounds.max(0,(0.72-t)*5),Bounds.max(0,-y/8))
+                opacity: Bounds.smaller(1,t*32,Bounds.larger(0,(0.72-t)*5),Bounds.larger(0,-y/8))
                 rotation: index*74+t*(index%2 ? -410 : 350)
                 transform: Scale { origin.y: 8; yScale: 0.26+0.74*Math.abs(Math.cos(blade.a+blade.t*11)) }
                 onPaint: {

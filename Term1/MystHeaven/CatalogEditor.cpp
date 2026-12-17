@@ -4,6 +4,8 @@
 #include <QSaveFile>
 #include <QStringList>
 
+using namespace std;
+
 namespace
 {
 constexpr auto CatalogPath = "data/encyclopedia.txt";

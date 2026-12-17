@@ -32,8 +32,8 @@ Item {
         visible: GraphicsInfo.api !== GraphicsInfo.Software && original.status === Image.Ready
                  && status !== ShaderEffect.Error
         property var source: original
-        property vector2d texels: Qt.vector2d(Bounds.max(1, original.sourceSize.width),
-                                             Bounds.max(1, original.sourceSize.height))
+        property vector2d texels: Qt.vector2d(Bounds.larger(1, original.sourceSize.width),
+                                             Bounds.larger(1, original.sourceSize.height))
         property real amount: art.sharpness
         property vector4d cell: Qt.vector4d(art.column, art.row, art.columns, art.rows)
         fragmentShader: "detail.frag.qsb"

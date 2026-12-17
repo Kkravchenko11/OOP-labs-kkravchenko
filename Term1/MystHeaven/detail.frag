@@ -1,5 +1,8 @@
 #version 440
 
+vec2 smaller(vec2 a, vec2 b) { return mix(b, a, lessThan(a, b)); }
+vec2 larger(vec2 a, vec2 b) { return mix(b, a, greaterThan(a, b)); }
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -27,8 +30,8 @@ void main()
     vec2 dy = vec2(0, 1.0 / texels.y);
     uv = clamp(uv, low, high);
     vec4 center = texture(source, uv);
-    vec4 mean = 0.25 * (texture(source, max(low, uv - dx)) + texture(source, min(high, uv + dx))
-                      + texture(source, max(low, uv - dy)) + texture(source, min(high, uv + dy)));
+    vec4 mean = 0.25 * (texture(source, larger(low, uv - dx)) + texture(source, smaller(high, uv + dx))
+                      + texture(source, larger(low, uv - dy)) + texture(source, smaller(high, uv + dy)));
     // Bound edge contrast and keep translucent silhouettes premultiplied.
     vec4 detail = clamp((center - mean) * amount, vec4(-0.065), vec4(0.065));
     vec4 outPixel = center + detail;

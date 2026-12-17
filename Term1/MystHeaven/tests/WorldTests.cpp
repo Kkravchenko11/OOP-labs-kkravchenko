@@ -2,6 +2,8 @@
 #include <QtTest>
 #include <cmath>
 
+using namespace std;
+
 QTEST_GUILESS_MAIN(WorldTests)
 
 namespace

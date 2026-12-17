@@ -4,6 +4,8 @@
 #include "../Bounds.h"
 #include <QJSEngine>
 
+using namespace std;
+
 class WorldTests : public QObject
 {
     Q_OBJECT

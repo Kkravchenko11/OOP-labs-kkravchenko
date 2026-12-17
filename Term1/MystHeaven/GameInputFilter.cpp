@@ -3,6 +3,8 @@
 #include <QWindow>
 #include <QKeyEvent>
 
+using namespace std;
+
 GameInputFilter::GameInputFilter(GameBridge &bridge) : game(bridge)
 {
 }

@@ -1,5 +1,8 @@
 #version 440
 
+float smaller(float a, float b) { return a < b ? a : b; }
+float larger(float a, float b) { return a > b ? a : b; }
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -28,14 +31,14 @@ void main()
     if (forked > 0.5) {
         // A single continuous displacement field across the overlapping
         // boughs. Leave the suspension bridge and aqueduct outside the mask.
-        r = min(crown(p,vec2(678,206),vec2(52,51)),
+        r = smaller(crown(p,vec2(678,206),vec2(52,51)),
                 crown(p,vec2(744,211),vec2(68,52)));
-        r = min(r,crown(p,vec2(803,243),vec2(60,42)));
-        r = min(r,crown(p,vec2(744,253),vec2(53,34)));
+        r = smaller(r,crown(p,vec2(803,243),vec2(60,42)));
+        r = smaller(r,crown(p,vec2(744,253),vec2(53,34)));
     }
     float coverage = 1.0-smoothstep(0.72,1.0,r);
     vec2 arm = p-pivot;
-    float reach = max(58.0,length(centre-pivot));
+    float reach = larger(58.0,length(centre-pivot));
     float flex = smoothstep(0.1,1.22,length(arm)/reach);
     float gust = mix(sway.x,sway.y,flex);
     // A hanging frond and an upright bough both yield downwind.
@@ -48,7 +51,7 @@ void main()
     // Protect the violet sky and distant stonework around the red leaves.
     vec3 still = texture(source,p*pixelSize).rgb;
     vec3 moved = texture(source,uv).rgb;
-    coverage *= smoothstep(0.01,0.095,max(still.r-still.b,moved.r-moved.b));
+    coverage *= smoothstep(0.01,0.095,larger(still.r-still.b,moved.r-moved.b));
 
     // Preserve the painted edges at the same sharpness as the HD panorama.
     vec2 dx = vec2(0.5 * pixelSize.x, 0.0);

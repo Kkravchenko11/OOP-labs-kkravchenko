@@ -2,7 +2,7 @@
 #include <cassert>
 #include <fstream>
 #include <iostream>
-#include <string>
+#include <cstring>
 #include <cstdio>
 
 using namespace std;
@@ -16,16 +16,21 @@ int main()
 
     std::ifstream in("/tmp/mh124_old.txt");
     std::ofstream out("/tmp/mh124_legacy.txt");
-    std::string line;
+    char line[8192]{};
     int number = 0;
-    while (std::getline(in, line))
+    while (in.getline(line, sizeof line))
     {
         ++number;
-        if (line.rfind("PROGRESSION_1", 0) == 0)
+        if (std::strncmp(line, "PROGRESSION_1", sizeof "PROGRESSION_1" - 1) == 0)
             break;
         if (number >= 5 && number <= 8)
-            line = "0" + line.substr(line.find(' '));
-        out << line << '\n';
+        {
+            const char *fields = std::strchr(line, ' ');
+            assert(fields != nullptr);
+            out << '0' << fields << '\n';
+        }
+        else
+            out << line << '\n';
     }
     out.close();
     in.close();

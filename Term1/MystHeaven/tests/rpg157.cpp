@@ -1,7 +1,6 @@
 #include "Battle.h"
 #include <cassert>
 #include <fstream>
-#include <string>
 #include <iostream>
 #include <cstdio>
 #include <cstring>
@@ -40,12 +39,14 @@ static void Seed()
     assert(b.SaveProgress("rpg157_base.txt", 100));
     std::ifstream in("rpg157_base.txt");
     std::ofstream out("rpg157_seed.txt");
-    std::string line;
-    while (std::getline(in, line))
+    char line[8192]{};
+    while (in.getline(line, sizeof line))
     {
-        if (line.rfind("PROGRESSION_1", 0) == 0)
-            line = "PROGRESSION_1 1000 0 0 0";
-        out << line << '\n';
+        if (std::strncmp(line, "PROGRESSION_1", sizeof "PROGRESSION_1" - 1) == 0)
+            out << "PROGRESSION_1 1000 0 0 0";
+        else
+            out << line;
+        out << '\n';
     }
 }
 static void Load(Battle &b)
@@ -143,8 +144,8 @@ int main()
         for (int id = 0; id <= 14; ++id)
         {
             Inventory::ItemInfo item;
-            assert(inv.GetItemInfo(Find(inv, id), item) && item.id == id && item.name[0] &&
-                   item.passive[0] && item.rarity >= 0 && item.rarity <= 4);
+            assert(inv.GetItemInfo(Find(inv, id), item) && item.id == id && *item.name &&
+                   *item.passive && item.rarity >= 0 && item.rarity <= 4);
         }
         Inventory::ItemInfo invalid;
         assert(!inv.GetItemInfo(-1, invalid));

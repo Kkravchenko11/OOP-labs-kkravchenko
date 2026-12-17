@@ -3,6 +3,9 @@
 #include <cassert>
 #include <cstdio>
 #include <iostream>
+
+using namespace std;
+
 int main(){
     Battle b;
     b.SetDifficulty(2);

@@ -1,5 +1,8 @@
 #version 440
 
+float smaller(float a, float b) { return a < b ? a : b; }
+float larger(float a, float b) { return a > b ? a : b; }
+
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -56,13 +59,13 @@ void main()
     float plume = 0.0;
     for (int i = 1; i <= 6; ++i) {
         vec3 sampleColor = texture(source, uv + float(i) * stepUV).rgb;
-        plume = max(plume, heat(sampleColor) * (1.0 - float(i) * 0.13));
+        plume = larger(plume, heat(sampleColor) * (1.0 - float(i) * 0.13));
     }
     float rise = plume * smoothstep(0.25, 0.82, turbulence + drift * 0.28);
     float shimmer = (turbulence - 0.46) * 1.45 + 0.09 * sin(time * 8.7);
     vec3 color = base + hot * shimmer * vec3(0.47, 0.68, 0.38)
                       + rise * vec3(0.92, 0.42, 0.09);
-    float mask = edge * openAir * max(hot, min(1.0, rise * 3.5));
+    float mask = edge * openAir * larger(hot, smaller(1.0, rise * 3.5));
     if (campfire > 0.5) {
         // The ring of stones occupies the bottom quarter. Only move light
         // above it, keeping the silhouette and the contact edge stationary.

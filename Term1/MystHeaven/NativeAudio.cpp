@@ -3,6 +3,9 @@
 #include <QFile>
 #include <QtEndian>
 #include <cstring>
+
+using namespace std;
+
 void NativeAudio::Clip::Clear()
 {
     if (voice)

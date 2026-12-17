@@ -6,6 +6,8 @@
 #include <memory>
 #include "GameCatalog.h"
 
+using namespace std;
+
 class CatalogEditor final : public QObject
 {
     Q_OBJECT

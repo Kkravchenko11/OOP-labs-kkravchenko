@@ -154,7 +154,7 @@ Item {
                             puff.addColorStop(0, "#261d31")
                             puff.addColorStop(0.55, "#ad33293e")
                             puff.addColorStop(1, "#0033293e")
-                            c.globalAlpha = hearth.smoke * (1 - age) * Bounds.min(1, age * 8) * 0.46
+                            c.globalAlpha = hearth.smoke * (1 - age) * Bounds.smaller(1, age * 8) * 0.46
                             c.fillStyle = puff
                             c.fillRect(x - r, y - r, 2 * r, 2 * r)
                         }
@@ -224,7 +224,7 @@ Item {
             for (let i = 0; i < birds.length; ++i) {
                 const bird = birds[i]
                 const phase = t * (18 + i * 0.69) + i * 3.7
-                const beat = Bounds.min(1, Bounds.max(0, 0.9 + 1.7 * Math.sin(t * 2.1 + i)))
+                const beat = Bounds.smaller(1, Bounds.larger(0, 0.9 + 1.7 * Math.sin(t * 2.1 + i)))
                 const lift = -5 + beat * 14 * Math.sin(phase)
                 const wrist = -4 + beat * 7 * Math.sin(phase + 0.83)
                 c.save()

@@ -5,6 +5,8 @@
 #include <QTemporaryDir>
 #include <iostream>
 
+using namespace std;
+
 #define CHECK(test) do { if (!(test)) { std::cerr << #test << " failed\n"; return 1; } } while (false)
 
 int main(int argc, char **argv)
